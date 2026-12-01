@@ -54,9 +54,9 @@ def clave_comparacion(nombre: str, marca: str | None = None) -> str:
     # quita solo la presentación (último tamaño); la concentración (500 mg) sigue en la clave
     sin_tam = t[:ultimos[-1].start()] + " " + t[ultimos[-1].end():] if ultimos else t
     sin_tam = re.sub(r"(\d+(?:[.,]\d+)?)\s*([a-z]+)", r"\1\2", sin_tam)
+    # Palabras del nombre (la marca suele venir en el nombre). La marca reportada por
+    # cada sitio no entra a la clave: cada tienda la informa distinto (laboratorio,
+    # distribuidor o vacía) y rompería el emparejado; se guarda aparte en producto.marca.
     palabras = sorted({w for w in re.findall(r"[a-z0-9]+", sin_tam) if w not in RUIDO and len(w) > 1})
-    m = texto(marca)
-    if m:
-        palabras = [w for w in palabras if w not in m.split()]
-    partes = [m or "-", " ".join(palabras), f"{tam:g}{uni}" if tam else "-"]
+    partes = [" ".join(palabras), f"{tam:g}{uni}" if tam else "-"]
     return "|".join(partes)[:300]
