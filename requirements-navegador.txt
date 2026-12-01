@@ -1,0 +1,3 @@
+# Solo para el worker de navegador (PedidosYa y GNC), se ejecuta en la maquina local
+-r requirements.txt
+playwright==1.49.1

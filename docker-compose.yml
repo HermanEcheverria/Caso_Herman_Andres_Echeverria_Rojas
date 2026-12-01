@@ -1,7 +1,7 @@
 # Levanta todo con:  docker compose up -d --build
 # Portal:   http://localhost:8000      API docs: http://localhost:8000/docs
 # Adminer:  http://localhost:8081      (servidor: db)
-# Scripts:  docker compose run --rm scripts scripts/cargar_datos.py data/ejemplo_clientes.csv
+# Worker:   escaneos de recolectores http (navegador: ver README)
 
 services:
   db:
@@ -28,9 +28,21 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-caso}:${POSTGRES_PASSWORD:-caso}@db:5432/${POSTGRES_DB:-caso}
-      APP_TITULO: ${APP_TITULO:-Portal del caso}
+      APP_TITULO: ${APP_TITULO:-Comparador de precios GT}
     ports:
       - "${APP_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  worker:
+    build: .
+    restart: unless-stopped
+    command: ["python", "-m", "recolectores.worker", "--tipo", "http"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-caso}:${POSTGRES_PASSWORD:-caso}@db:5432/${POSTGRES_DB:-caso}
+      INTERVALO_GENERAL_MIN: ${INTERVALO_GENERAL_MIN:-0}
+      MAX_PRODUCTOS: ${MAX_PRODUCTOS:-400}
     depends_on:
       db:
         condition: service_healthy
