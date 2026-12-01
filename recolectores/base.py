@@ -33,6 +33,7 @@ class ResultadoTienda:
     url: str | None = None
     ofertas: list[Oferta] = field(default_factory=list)
     error: str | None = None
+    nota: str | None = None   # información de cobertura (no es error)
 
 
 class Recolector:

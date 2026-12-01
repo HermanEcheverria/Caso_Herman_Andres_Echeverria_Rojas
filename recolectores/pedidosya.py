@@ -21,9 +21,7 @@ from .navegador import Pagina, navegador
 
 BASE = "https://www.pedidosya.com.gt"
 MAX_TIENDAS = int(os.getenv("PYA_MAX_TIENDAS", "20"))
-MAX_PRODUCTOS = int(os.getenv("MAX_PRODUCTOS", "400"))
-PAGINAR = os.getenv("PYA_PAGINAR", "0") == "1"          # páginas 2+ de cada categoría
-PAUSA_PAGINA = float(os.getenv("PYA_PAUSA_PAGINA", "3"))
+MAX_DESPLAZAMIENTOS = int(os.getenv("PYA_MAX_DESPLAZAMIENTOS", "40"))
 RUIDO = re.compile(r"^(recibes en|env[ií]o|gratis|\d+(\.\d+)?|\d+\s*min|nuevo|promo.*|cerrado.*|abre.*)$", re.I)
 
 
@@ -99,12 +97,12 @@ class _PedidosYa(Recolector):
 
 
     def _escanear_tienda(self, ctx, url, nombre=None) -> ResultadoTienda:
-        """Catálogo completo de una tienda.
+        """Catálogo de una tienda: todas sus categorías y subcategorías.
 
-        La página de la tienda pide al propio sitio /groceries/web/v1/vendors/{id}/categories
-        y /products?categoryId=..&limit=20&page=0 (solo la primera página de cada categoría).
-        Con la sesión del navegador se piden las páginas siguientes de cada categoría
-        (las mismas consultas que hace «Ver todos»), con pausas, hasta lastPage.
+        Al abrir la tienda, la página pide al sitio /groceries/web/v1/vendors/{id}/categories
+        (categorías y subcategorías con su cantidad de productos, children_qty) y, al
+        desplazarse, la primera página (20 productos) de cada subcategoría. El recolector
+        se desplaza por toda la tienda y lee esas respuestas.
         Si la tienda no usa ese catálogo (p. ej. restaurantes), se leen las tarjetas visibles.
         """
         pag = Pagina(ctx)
@@ -123,19 +121,42 @@ class _PedidosYa(Recolector):
                 return ResultadoTienda(tienda=nombre, url=url, ofertas=ofertas,
                                        error=None if ofertas else "Sin productos visibles")
             cats = next(d for u, d in pag.json if u.endswith(f"/vendors/{vendor}/categories"))
-            return ResultadoTienda(tienda=nombre, url=url, ofertas=self._catalogo(pag, vendor, cats, url))
+            ofertas, nota = self._catalogo(pag, vendor, cats, url)
+            return ResultadoTienda(tienda=nombre, url=url, ofertas=ofertas, nota=nota,
+                                   error=None if ofertas else "Sin productos en el catálogo")
         finally:
             pag.page.close()
 
-    def _catalogo(self, pag, vendor, cats, url) -> list[Oferta]:
-        """1) Lee las respuestas /products?categoryId=..&page=0 que la página ya descargó
-        (primeros 20 productos de cada categoría, sin consultas extra).
-        2) Solo si PYA_PAGINAR=1, pide las páginas siguientes con pausas largas: más volumen
-        activa el control anti-robots de PedidosYa, por eso viene desactivado."""
-        pag.desplazar(veces=10, pausa=1.2)  # la página carga categorías al desplazarse
-        vistos, ofertas, pendientes = set(), [], []
+    def _catalogo(self, pag, vendor, cats, url):
+        """Lectura pasiva del catálogo: la página carga la primera página (20 productos) de
+        cada subcategoría a medida que se desplaza. Se desplaza hasta que todas las
+        subcategorías respondieron (o deja de cargar) y se leen esas respuestas.
+        No se hacen consultas propias: PedidosYa las rechaza (403) y activa su control
+        anti-robots. Devuelve (ofertas, nota de cobertura)."""
+        subcats = {}
+        for c in cats.get("categories", []):
+            for h in (c.get("children") or [c]):
+                subcats[h["id"]] = int(h.get("children_qty") or 0)
+        patron = re.compile(rf"/vendors/{vendor}/products\?categoryId=([^&]+)")
 
-        def agregar(cuerpo):
+        def cargadas():
+            return {m.group(1) for u, _ in pag.json if (m := patron.search(u))}
+
+        quietos = 0
+        for _ in range(MAX_DESPLAZAMIENTOS):
+            antes = len(cargadas())
+            if antes >= len(subcats):
+                break
+            pag.page.mouse.wheel(0, 1800)
+            time.sleep(1.3)
+            quietos = quietos + 1 if len(cargadas()) == antes else 0
+            if quietos >= 6:  # llegó al final y no cargó más
+                break
+
+        vistos, ofertas = set(), []
+        for u, cuerpo in list(pag.json):
+            if not patron.search(u) or not isinstance(cuerpo, dict):
+                continue
             for it in cuerpo.get("items", []):
                 pr = it.get("pricing") or {}
                 precio = precio_float(pr.get("price"))
@@ -148,35 +169,15 @@ class _PedidosYa(Recolector):
                     precio_regular=antes if antes and antes > precio else None,
                     url=f"{url}?producto={it.get('id')}", marca=it.get("defaultBrandName"),
                     variante=(f"GTIN {it['gtin']}" if it.get("gtin") else None)))
-
-        for u, cuerpo in list(pag.json):
-            m = re.search(rf"/vendors/{vendor}/products\?categoryId=([^&]+)", u)
-            if m and isinstance(cuerpo, dict):
-                agregar(cuerpo)
-                if not cuerpo.get("lastPage", True):
-                    pendientes.append(m.group(1))
-        if PAGINAR:
-            for cid in dict.fromkeys(pendientes):
-                for n in range(1, 50):
-                    if len(ofertas) >= MAX_PRODUCTOS:
-                        return ofertas
-                    time.sleep(PAUSA_PAGINA)
-                    r = pag.page.evaluate(JS_GET, f"/groceries/web/v1/vendors/{vendor}/products"
-                                                  f"?categoryId={cid}&limit=20&page={n}")
-                    if not r or r.get("status") != 200 or not r.get("body"):
-                        break
-                    agregar(r["body"])
-                    if r["body"].get("lastPage", True):
-                        break
-        return ofertas
-
-
-# Consulta del mismo origen, con la sesión del navegador (igual que el front al pedir más productos)
-JS_GET = """async (u) => {
-  const r = await fetch(u, {credentials: 'same-origin', headers: {'accept': 'application/json'}});
-  let body = null; try { body = await r.json(); } catch (e) {}
-  return {status: r.status, body};
-}"""
+        cubiertas = cargadas() & set(subcats)
+        mas_de_20 = {k: q for k, q in subcats.items() if q > 20}
+        nota = (f"Cobertura: {len(cubiertas)}/{len(subcats)} subcategorías; "
+                f"{len(ofertas)} productos únicos de ~{sum(subcats.values())} listados")
+        if mas_de_20:
+            nota += (f"; {len(mas_de_20)} subcategoría(s) con más de 20 productos muestran "
+                     f"los primeros 20 (el resto requiere «Ver todos»)")
+        print("    " + nota, flush=True)
+        return ofertas, nota
 
 
 class PedidosYaTienda(_PedidosYa):

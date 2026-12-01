@@ -81,6 +81,8 @@ def ejecutar(dsn: str, escaneo_id: int) -> str:
                     (escaneo_id, tid, estado, n, r.error),
                 )
             total += n
+            if r.nota:
+                evento(conn, escaneo_id, f"{r.tienda}: {r.nota}")
             evento(conn, escaneo_id, f"{r.tienda}: {n} productos" + (f" · {r.error}" if r.error else ""),
                    "ERROR" if r.error and not n else "OK")
             if r.error:
