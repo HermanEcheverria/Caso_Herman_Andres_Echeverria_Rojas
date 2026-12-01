@@ -51,11 +51,16 @@ class Farmacosto(Recolector):
             try:
                 for n in range(1, 11):
                     pag.abrir(f"{self.url}?page={n}", espera=2)
-                    for _ in range(25):  # la respuesta del API puede tardar
-                        procesar()
-                        if total and len(ids) >= min(total, n * 30):
+                    for intento in range(2):  # la respuesta del API puede tardar (token AWS WAF)
+                        for _ in range(45):
+                            procesar()
+                            if total and len(ids) >= min(total, n * 30):
+                                break
+                            time.sleep(1)
+                        if total is not None:
                             break
-                        time.sleep(1)
+                        pag.page.reload(wait_until="domcontentloaded")  # un reintento
+                        time.sleep(3)
                     if total is not None and len(ids) >= total:
                         break
                     if total is None and n >= 2:

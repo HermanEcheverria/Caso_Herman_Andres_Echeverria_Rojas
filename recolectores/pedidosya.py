@@ -24,6 +24,7 @@ MAX_TIENDAS = int(os.getenv("PYA_MAX_TIENDAS", "20"))
 MAX_DESPLAZAMIENTOS = int(os.getenv("PYA_MAX_DESPLAZAMIENTOS", "40"))
 # Segundos para que el operador navegue la tienda («Ver todos») mientras se captura (0 = no)
 CAPTURA_OPERADOR_S = int(os.getenv("PYA_CAPTURA_OPERADOR_S", "0"))
+PAUSA_TIENDAS = float(os.getenv("PYA_PAUSA_TIENDAS", "6"))  # ritmo moderado entre tiendas
 RUIDO = re.compile(r"^(recibes en|env[ií]o|gratis|\d+(\.\d+)?|\d+\s*min|nuevo|promo.*|cerrado.*|abre.*)$", re.I)
 
 
@@ -223,7 +224,7 @@ class PedidosYaCategoria(_PedidosYa):
                     resultados.append(res)
                 except Exception as e:  # una tienda que falla no detiene la categoría
                     resultados.append(ResultadoTienda(tienda=nombre, url=url, error=f"{type(e).__name__}: {e}"))
-                time.sleep(2)
+                time.sleep(PAUSA_TIENDAS)
             for nombre, url in tiendas[MAX_TIENDAS:]:
                 resultados.append(ResultadoTienda(tienda=nombre, url=url,
                                                   error=f"Identificada; fuera del tope PYA_MAX_TIENDAS={MAX_TIENDAS}"))

@@ -13,7 +13,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 PERFIL = Path(os.getenv("PERFIL_NAVEGADOR", Path(__file__).resolve().parent.parent / ".perfil_navegador"))
-ESPERA_VERIFICACION = int(os.getenv("ESPERA_VERIFICACION_S", "180"))
+ESPERA_VERIFICACION = int(os.getenv("ESPERA_VERIFICACION_S", "60"))
 TITULOS_RETO = ("un momento", "just a moment", "verif", "attention required", "access denied")
 
 
@@ -93,6 +93,10 @@ class Pagina:
 
     def __init__(self, ctx):
         self.page = ctx.new_page()
+        try:  # al frente: Chrome frena las pestañas en segundo plano y la página no carga a tiempo
+            self.page.bring_to_front()
+        except Exception:
+            pass
         self.json = []
         self.page.on("response", self._captura)
 

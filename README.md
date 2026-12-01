@@ -101,7 +101,8 @@ Copie `.env.example` a `.env`. Todas tienen valor por defecto.
 | `PYA_MAX_TIENDAS` | `20` | Tiendas por categoría de PedidosYa |
 | `PYA_MAX_DESPLAZAMIENTOS` | `40` | Desplazamientos para cargar todas las secciones de una tienda |
 | `PYA_CAPTURA_OPERADOR_S` | `0` | Segundos de captura asistida mientras el operador navega la tienda |
-| `ESPERA_VERIFICACION_S` | `180` | Tiempo para completar una verificación humana |
+| `ESPERA_VERIFICACION_S` | `60` | Espera si un sitio pide verificación humana; luego se registra el error y se sigue |
+| `PYA_PAUSA_TIENDAS` | `6` | Segundos entre tiendas de una categoría de PedidosYa |
 | `CHROME_CDP` | `http://127.0.0.1:9222` | Chrome del operador para el worker de navegador |
 | `DATABASE_URL` | `postgresql://caso:caso@127.0.0.1:5440/caso` | Conexión desde fuera de Docker |
 
