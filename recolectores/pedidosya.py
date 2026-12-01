@@ -22,6 +22,8 @@ from .navegador import Pagina, navegador
 BASE = "https://www.pedidosya.com.gt"
 MAX_TIENDAS = int(os.getenv("PYA_MAX_TIENDAS", "20"))
 MAX_DESPLAZAMIENTOS = int(os.getenv("PYA_MAX_DESPLAZAMIENTOS", "40"))
+# Segundos para que el operador navegue la tienda («Ver todos») mientras se captura (0 = no)
+CAPTURA_OPERADOR_S = int(os.getenv("PYA_CAPTURA_OPERADOR_S", "0"))
 RUIDO = re.compile(r"^(recibes en|env[ií]o|gratis|\d+(\.\d+)?|\d+\s*min|nuevo|promo.*|cerrado.*|abre.*)$", re.I)
 
 
@@ -153,6 +155,23 @@ class _PedidosYa(Recolector):
             if quietos >= 6:  # llegó al final y no cargó más
                 break
 
+        if CAPTURA_OPERADOR_S > 0:
+            # Captura asistida: el operador navega la misma pestaña (categorías, «Ver todos»,
+            # desplazamiento) y se registran todas las respuestas de productos que la página
+            # recibe, incluidas las páginas 2, 3… (equivalente a la pestaña Network de F12).
+            print(f">>> Captura asistida: navegue las categorías de la tienda en la pestaña abierta "
+                  f"durante {CAPTURA_OPERADOR_S} s", flush=True)
+            pag.page.bring_to_front()
+            fin = time.time() + CAPTURA_OPERADOR_S
+            while time.time() < fin:
+                time.sleep(10)
+                ids_vistos = {it.get("id") for u, c in pag.json if patron.search(u) and isinstance(c, dict)
+                              for it in c.get("items", [])}
+                print(f"    {len(cargadas())}/{len(subcats)} subcategorías · {len(ids_vistos)} productos "
+                      f"capturados · quedan {int(fin - time.time())} s", flush=True)
+                if len(ids_vistos) >= sum(subcats.values()):
+                    break
+
         vistos, ofertas = set(), []
         for u, cuerpo in list(pag.json):
             if not patron.search(u) or not isinstance(cuerpo, dict):
@@ -173,7 +192,7 @@ class _PedidosYa(Recolector):
         mas_de_20 = {k: q for k, q in subcats.items() if q > 20}
         nota = (f"Cobertura: {len(cubiertas)}/{len(subcats)} subcategorías; "
                 f"{len(ofertas)} productos únicos de ~{sum(subcats.values())} listados")
-        if mas_de_20:
+        if mas_de_20 and len(ofertas) < sum(subcats.values()):
             nota += (f"; {len(mas_de_20)} subcategoría(s) con más de 20 productos muestran "
                      f"los primeros 20 (el resto requiere «Ver todos»)")
         print("    " + nota, flush=True)
