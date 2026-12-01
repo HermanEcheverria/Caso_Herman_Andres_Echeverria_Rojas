@@ -72,6 +72,13 @@ def main():
                  AND (%(t)s = 'todos' OR r.tipo = %(t)s) RETURNING e.id""", {"t": args.tipo}).fetchall()
         if n:
             print(f"{len(n)} escaneo(s) interrumpidos marcados como ERROR", flush=True)
+        if args.tipo in ("navegador", "todos"):
+            from .navegador import abrir_chrome
+            if abrir_chrome():
+                print("Chrome del proyecto abierto: si un sitio pide verificación, complétela en esa ventana.",
+                      flush=True)
+            else:
+                print("No se encontró Google Chrome; se usará el navegador de Playwright.", flush=True)
         print(f"Worker '{args.tipo}' atendiendo la cola ({paralelos} en paralelo)"
               f"{' + programador' if args.programador else ''}...", flush=True)
 

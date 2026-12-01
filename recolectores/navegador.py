@@ -29,14 +29,49 @@ def _cdp_disponible() -> bool:
         return False
 
 
+def _ruta_chrome() -> str | None:
+    import shutil
+    import sys
+    candidatos = [os.getenv("CHROME_PATH")]
+    if sys.platform.startswith("win"):
+        for base in (os.getenv("PROGRAMFILES"), os.getenv("PROGRAMFILES(X86)"), os.getenv("LOCALAPPDATA")):
+            if base:
+                candidatos.append(os.path.join(base, "Google", "Chrome", "Application", "chrome.exe"))
+    elif sys.platform == "darwin":
+        candidatos.append("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+    candidatos += [shutil.which(n) for n in ("google-chrome", "google-chrome-stable", "chromium", "chrome")]
+    return next((c for c in candidatos if c and os.path.exists(c)), None)
+
+
+def abrir_chrome() -> bool:
+    """Abre Google Chrome normal (no automatizado) con el perfil del proyecto y el puerto de
+    depuración, para que el operador pueda completar verificaciones en esa ventana."""
+    if _cdp_disponible():
+        return True
+    import subprocess
+    from urllib.parse import urlparse
+    ruta = _ruta_chrome()
+    if not ruta:
+        return False
+    puerto = urlparse(CDP).port or 9222
+    PERFIL.mkdir(parents=True, exist_ok=True)
+    subprocess.Popen([ruta, f"--user-data-dir={PERFIL}", f"--remote-debugging-port={puerto}",
+                      "--no-first-run", "--no-default-browser-check", "about:blank"])
+    for _ in range(30):
+        if _cdp_disponible():
+            return True
+        time.sleep(1)
+    return False
+
+
 @contextmanager
 def navegador():
-    """Si hay un Chrome abierto con --remote-debugging-port (sesión verificada por el
-    operador, ver README), se conecta a él; si no, abre Chrome con el perfil persistente."""
+    """Se conecta (protocolo DevTools) al Chrome del operador con el perfil del proyecto.
+    Si no está abierto, lo abre; solo si Chrome no existe recurre a Playwright."""
     from playwright.sync_api import sync_playwright  # solo se importa en el worker local
 
     with sync_playwright() as p:
-        if _cdp_disponible():
+        if abrir_chrome():
             b = p.chromium.connect_over_cdp(CDP)
             ctx = b.contexts[0]
             try:

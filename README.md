@@ -107,6 +107,22 @@ Copie `.env.example` a `.env`. Todas tienen valor por defecto.
 
 ## 5. Despliegue con Docker
 
+### Inicio rápido (un solo comando)
+
+```powershell
+git clone https://github.com/HermanEcheverria/Caso_Herman_Andres_Echeverria_Rojas.git
+cd Caso_Herman_Andres_Echeverria_Rojas
+powershell -ExecutionPolicy Bypass -File .\iniciar.ps1     # Linux/macOS: ./iniciar.sh
+```
+
+El script crea `.env`, levanta Docker (PostgreSQL, portal, worker http y Adminer), abre el portal,
+instala las dependencias del worker de navegador en `.venv` y lo deja atendiendo la cola: abre
+Google Chrome con el perfil del proyecto. **Desde ahí todos los escaneos se lanzan en el portal**
+(«Escanear ahora» o ejecución general). Deje abierta la ventana del script; si un sitio pide
+verificación humana, complétela en la ventana de Chrome.
+
+### Paso a paso
+
 ```bash
 git clone https://github.com/HermanEcheverria/Caso_Herman_Andres_Echeverria_Rojas.git
 cd Caso_Herman_Andres_Echeverria_Rojas
@@ -131,18 +147,18 @@ docker compose down -v && docker compose up -d --build
 
 ## 6. Worker de navegador (PedidosYa, GNC, Farmacosto)
 
-Corre en la máquina del operador porque necesita Chrome con pantalla para la verificación humana.
+Corre en la máquina del operador (no en Docker) porque esos sitios exigen un navegador real y, a
+veces, verificación humana; un contenedor no tiene pantalla. `iniciar.ps1` / `iniciar.sh` lo arrancan
+solos. Manualmente:
 
-```powershell
+```bash
 pip install -r requirements-navegador.txt
-# 1) Abrir Chrome con el perfil del proyecto y el puerto de depuración
-& "C:\Program Files\Google\Chrome\Application\chrome.exe" --user-data-dir="$PWD\.perfil_navegador" --remote-debugging-port=9222 https://www.pedidosya.com.gt https://gnc.com.gt
-# 2) Completar la verificación si el sitio la pide, y dejar la ventana abierta
-# 3) Atender la cola de escaneos de tipo navegador
 python -m recolectores.worker --tipo navegador
 ```
 
-Si no hay un Chrome con el puerto 9222, el worker abre uno propio con el mismo perfil.
+El worker abre Google Chrome normal con el perfil `.perfil_navegador/` y el puerto de depuración
+(`CHROME_CDP`), se conecta por el protocolo DevTools y atiende los escaneos de tipo navegador que se
+lancen desde el portal. Si Chrome no está instalado, usa el navegador de Playwright.
 
 ## 7. Cómo lanzar un escaneo
 
