@@ -106,4 +106,5 @@ CREATE TABLE configuracion (
     ultima_general  TIMESTAMPTZ,
     actualizado_en  TIMESTAMPTZ  NOT NULL DEFAULT now()
 );
-INSERT INTO configuracion DEFAULT VALUES;
+-- ultima_general = now(): una instalación nueva no dispara la ejecución general de inmediato
+INSERT INTO configuracion (ultima_general) VALUES (now());
