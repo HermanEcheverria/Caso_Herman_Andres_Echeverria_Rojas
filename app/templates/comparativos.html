@@ -1,47 +1,121 @@
 {% extends "base.html" %}
+{% block titulo_pagina %}Comparativos{% endblock %}
 {% block contenido %}
-<h1>Comparativos</h1>
+<h1>Comparador de precios · {{ sector }}</h1>
+<p class="sub">{{ tiendas|length }} tienda(s) · {{ '{:,}'.format(n_comparables) }} productos comparables (misma marca, nombre base y presentación normalizada)</p>
+
+<form class="panel campos" method="get">
+  <label><span class="etiqueta">Sector</span>
+    <select name="sector" onchange="this.form.tienda.value='';this.form.submit()">
+      {% for s in sectores %}<option {% if s == sector %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select></label>
+  <label><span class="etiqueta">Mi tienda</span>
+    <select name="tienda" onchange="this.form.submit()">
+      {% for t in tiendas %}<option {% if t == mi_tienda %}selected{% endif %}>{{ t }}</option>{% endfor %}
+    </select></label>
+  <label style="flex:1"><span class="etiqueta">Buscar producto</span>
+    <input name="q" value="{{ q }}" placeholder="ej. whey, acetaminofen, leche, martillo"></label>
+  <button class="boton">Aplicar</button>
+</form>
+
+{% if not kpi %}
+  <div class="panel nota">Todavía no hay productos presentes en dos o más tiendas de este sector. Ejecuta escaneos o elige «Todos».</div>
+{% else %}
 <div class="tarjetas">
-  <div class="tarjeta"><span class="num">{{ resumen.ofertas }}</span><span>precios capturados</span></div>
-  <div class="tarjeta"><span class="num">{{ resumen.productos }}</span><span>productos</span></div>
-  <div class="tarjeta"><span class="num">{{ resumen.tiendas }}</span><span>tiendas</span></div>
-  <div class="tarjeta"><span class="num">{{ resumen.comparables }}</span><span>en 2+ tiendas</span></div>
+  <div class="tarjeta"><span class="etiqueta">Posición de precio de {{ mi_tienda }}</span>
+    <span class="num {{ 'verde' if kpi.posicion < 0 else 'rojo' }}">{{ '%+.1f' % kpi.posicion }}%</span>
+    <span class="nota">{{ 'más barata' if kpi.posicion < 0 else 'más cara' }} que el promedio de las demás en los mismos productos</span></div>
+  <div class="tarjeta"><span class="etiqueta">Productos comparables</span>
+    <span class="num">{{ kpi.comparables }}</span><span class="nota">de {{ mi_tienda }} que también vende otra tienda</span></div>
+  <div class="tarjeta"><span class="etiqueta">Tiene el mejor precio en</span>
+    <span class="num">{{ '%.0f' % kpi.pct_mejor }}%</span><span class="nota">{{ kpi.mejor }} productos</span></div>
+  <div class="tarjeta"><span class="etiqueta">Productos a revisar</span>
+    <span class="num">{{ kpi.revisar }}</span><span class="nota">más de 10% sobre el precio más bajo</span></div>
 </div>
 
-<form class="buscador" method="get">
-  <input name="q" value="{{ q }}" placeholder="Buscar producto o marca (ej. leche, whey, acetaminofen, martillo)">
-  <select name="minimo">
-    <option value="1" {% if minimo == 1 %}selected{% endif %}>Todas las tiendas</option>
-    <option value="2" {% if minimo == 2 %}selected{% endif %}>En 2+ tiendas</option>
-  </select>
-  <button class="boton">Comparar</button>
-</form>
-<p class="nota">Se comparan presentaciones equivalentes: misma marca, nombre base y tamaño normalizado
-(ml, g, unidades, metros). El precio por unidad permite comparar tamaños distintos.</p>
-
-{% for p in productos %}
-<section class="grupo">
-  <div class="titulo">
-    <h3><a href="/comparativos/{{ p.id }}">{{ p.nombre }}</a></h3>
-    <span class="nota">{% if p.marca %}{{ p.marca }} · {% endif %}{% if p.tamano %}{{ '%g' % p.tamano }} {{ p.unidad }} · {% endif %}{{ p.tiendas }} tienda(s)</span>
-  </div>
-  <table>
-    <thead><tr><th>Tienda</th><th>Producto en la tienda</th><th>Precio</th><th>Precio/unidad</th><th>Capturado</th><th>Origen</th></tr></thead>
-    <tbody>
-    {% for o in ofertas.get(p.id, []) %}
-      <tr {% if loop.first and p.tiendas > 1 %}class="mejor"{% endif %}>
-        <td>{{ o.tienda }}<br><span class="nota">{{ o.fuente }}</span></td>
-        <td>{{ o.nombre_original }}</td>
-        <td><b>{{ o.moneda }} {{ '%.2f' % o.precio }}</b>{% if o.precio_regular and o.precio_regular > o.precio %}<br><s class="nota">{{ '%.2f' % o.precio_regular }}</s>{% endif %}</td>
-        <td>{% if o.precio_por_unidad %}{{ '%.4f' % o.precio_por_unidad }} /{{ o.unidad }}{% endif %}</td>
-        <td class="nota">{{ o.capturado_en.strftime('%d/%m/%Y %H:%M') }}</td>
-        <td><a href="{{ o.url_origen }}" target="_blank" rel="noopener">ver</a></td>
-      </tr>
+<div class="rejilla-2">
+  <section class="panel">
+    <h2>Nivel de precios por tienda</h2>
+    <p class="nota">Diferencia promedio contra las demás tiendas que venden el mismo producto.</p>
+    <table><tbody>
+    {% for n in nivel %}
+      {% set w = [n.dif|abs * 4, 50]|min %}
+      <tr><td><b>{{ n.tienda }}</b><br><span class="nota">{{ n.n }} productos</span></td>
+          <td style="width:45%"><div class="divergente">
+            <span style="{% if n.dif < 0 %}right:50%;background:var(--acento){% else %}left:50%;background:var(--err){% endif %};width:{{ w }}%"></span></div></td>
+          <td class="num-col {{ 'verde' if n.dif < 0 else 'rojo' }}">{{ '%+.1f' % n.dif }}%</td></tr>
     {% endfor %}
-    </tbody>
+    </tbody></table>
+  </section>
+
+  <section class="panel">
+    <h2>Frente a frente: {{ mi_tienda }} contra cada tienda</h2>
+    <p class="nota">En productos que ambas venden: gana (más barata), empata (±1%) o pierde.</p>
+    <table><tbody>
+    {% for d in duelo %}
+      <tr><td><b>{{ d.tienda }}</b><br><span class="nota">{{ d.n }} productos</span></td>
+          <td style="width:50%"><div class="barra-h">
+            <span class="azul" style="left:0;width:{{ d.gana / d.n * 100 }}%"></span>
+            <span class="gris" style="left:{{ d.gana / d.n * 100 }}%;width:{{ d.empata / d.n * 100 }}%"></span>
+            <span class="roja" style="left:{{ (d.gana + d.empata) / d.n * 100 }}%;width:{{ d.pierde / d.n * 100 }}%"></span></div>
+            <span class="nota">{{ d.gana }} gana · {{ d.empata }} empata · {{ d.pierde }} pierde</span></td>
+          <td class="num-col {{ 'verde' if d.dif < 0 else 'rojo' }}">{{ '%+.1f' % d.dif }}%</td></tr>
+    {% else %}<tr><td class="nota">Sin productos en común con otras tiendas.</td></tr>{% endfor %}
+    </tbody></table>
+  </section>
+
+  <section class="panel">
+    <h2>Quién tiene el precio más bajo</h2>
+    <p class="nota">De los productos comparables de cada tienda, en qué porcentaje tiene el precio más bajo.</p>
+    <table><tbody>
+    {% for n in nivel|sort(attribute='pct_barata', reverse=True) %}
+      <tr><td><b>{{ n.tienda }}</b></td>
+          <td style="width:55%"><div class="barra-h"><span class="azul" style="left:0;width:{{ n.pct_barata }}%"></span></div></td>
+          <td class="num-col">{{ '%.0f' % n.pct_barata }}%</td></tr>
+    {% endfor %}
+    </tbody></table>
+  </section>
+
+  <section class="panel">
+    <h2>Por marca: {{ mi_tienda }} contra el mercado</h2>
+    <p class="nota">Marcas con al menos 2 productos comparables.</p>
+    <table><tbody>
+    {% for c in categorias %}
+      <tr><td>{{ c.marca }} <span class="nota">({{ c.n }})</span></td>
+          <td class="num-col {{ 'verde' if c.dif < 0 else 'rojo' }}">{{ '%+.1f' % c.dif }}%</td></tr>
+    {% else %}<tr><td class="nota">Sin suficientes datos por marca.</td></tr>{% endfor %}
+    </tbody></table>
+  </section>
+</div>
+
+{% if revisar %}
+<section class="panel">
+  <h2>Productos a revisar en {{ mi_tienda }}</h2>
+  <table>
+    <thead><tr><th>Producto</th><th class="num-col">{{ mi_tienda }}</th><th class="num-col">Precio más bajo</th><th>Dónde</th><th class="num-col">Diferencia</th></tr></thead>
+    <tbody>{% for r in revisar %}
+      <tr><td><a href="/comparativos/{{ r.producto_id }}">{{ r.producto }}</a></td><td class="num-col">Q {{ '%.2f' % r.mio }}</td>
+          <td class="num-col">Q {{ '%.2f' % r.minimo }}</td><td>{{ r.tienda_min }}</td><td class="num-col rojo">+{{ '%.0f' % r.dif }}%</td></tr>
+    {% endfor %}</tbody>
   </table>
 </section>
-{% else %}
-<p>Sin resultados. {% if not q %}Ejecuta escaneos desde <a href="/configuracion">Configuración</a>.{% endif %}</p>
-{% endfor %}
+{% endif %}
+{% endif %}
+
+<section class="panel">
+  <div class="titulo"><h2>Productos comparables {% if q %}· «{{ q }}»{% endif %}</h2><span class="nota">ordenados por mayor diferencia de precio</span></div>
+  {% for p in lista %}
+  <div style="margin:14px 0 4px"><a href="/comparativos/{{ p.id }}"><b>{{ p.producto }}</b></a>
+    <span class="nota">{% if p.marca %}{{ p.marca }} · {% endif %}{% if p.tamano %}{{ '%g' % p.tamano }} {{ p.unidad }} · {% endif %}{{ p.ofertas|length }} tiendas</span></div>
+  <div class="scroll"><table>
+    <tbody>{% for o in p.ofertas %}
+      <tr class="{{ 'mejor' if loop.first }}"><td style="width:22%">{{ o.tienda }}</td><td>{{ o.nombre_original }}</td>
+        <td class="num-col"><b>{{ o.moneda }} {{ '%.2f' % o.precio }}</b>{% if o.precio_regular and o.precio_regular > o.precio %} <s class="nota">{{ '%.2f' % o.precio_regular }}</s>{% endif %}</td>
+        <td class="num-col nota">{% if o.precio_por_unidad %}{{ '%.4f' % o.precio_por_unidad }}/{{ o.unidad }}{% endif %}</td>
+        <td class="nota">{{ o.capturado_en.strftime('%d/%m %H:%M') }}</td>
+        <td><a href="{{ o.url_origen }}" target="_blank" rel="noopener">origen ↗</a></td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="nota">Sin resultados.</p>{% endfor %}
+</section>
 {% endblock %}
