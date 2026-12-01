@@ -72,6 +72,14 @@ def main():
 
         # http: varios recolectores en paralelo; navegador: uno a la vez (una sola ventana de Chrome)
         paralelos = args.paralelos or (1 if args.tipo == "navegador" else 4)
+        # escaneos que quedaron EN_CURSO por un reinicio del worker -> ERROR registrado
+        n = conn.execute(
+            """UPDATE escaneo e SET estado='ERROR', fin=now(),
+                      error='Interrumpido: el worker se reinició durante el escaneo'
+               FROM recolector r WHERE r.id = e.recolector_id AND e.estado='EN_CURSO'
+                 AND (%(t)s = 'todos' OR r.tipo = %(t)s) RETURNING e.id""", {"t": args.tipo}).fetchall()
+        if n:
+            print(f"{len(n)} escaneo(s) interrumpidos marcados como ERROR", flush=True)
         print(f"Worker '{args.tipo}' atendiendo la cola ({paralelos} en paralelo)...", flush=True)
 
         def correr(eid):
