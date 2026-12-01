@@ -19,10 +19,10 @@ unidad y variante).
 | # | Fuente | Alcance | Recolector | Técnica |
 |---|---|---|---|---|
 | 1 | [Novex](https://www.novex.com.gt) | Catálogo de ferretería | `novex` · http | HTML del servidor, categorías hoja del menú |
-| 2 | [PedidosYa Supermercados](https://www.pedidosya.com.gt/restaurantes?bt=GROCERIES&origin=home&lat=14.64072&lng=-90.51327&areaId=40581&areaName=Zona%25201) | Categoría con varias tiendas | `pya_super` · navegador | Identifica las tiendas de la categoría y escanea cada una |
-| 3 | [PedidosYa Mi Super Fresh Naranjo](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/mi-super-fresh-naranjo-eb9c30ad-0255-436e-9a87-bef0f0f8c33f-menu) | Tienda específica | `pya_fresh_naranjo` · navegador | Tarjetas de producto del menú |
-| 4 | [PedidosYa Super 24 Plaza Flamingo](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/super-24-plaza-flamingo-menu) | Tienda específica | `pya_super24` · navegador | Tarjetas de producto del menú |
-| 5 | [PedidosYa Farmacias](https://www.pedidosya.com.gt/restaurantes?bt=PHARMACY&origin=home&lat=14.64072&lng=-90.51327&areaId=40581&areaName=Zona%25201) | Categoría con varias tiendas | `pya_farmacias` · navegador | Identifica las tiendas de la categoría y escanea cada una |
+| 2 | [PedidosYa Supermercados](https://www.pedidosya.com.gt/restaurantes?bt=GROCERIES&origin=home&lat=14.64072&lng=-90.51327&areaId=40581&areaName=Zona%25201) | Categoría con varias tiendas | `pya_super` · navegador | Identifica las tiendas de la categoría y escanea el catálogo de cada una |
+| 3 | [PedidosYa Mi Super Fresh Naranjo](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/mi-super-fresh-naranjo-eb9c30ad-0255-436e-9a87-bef0f0f8c33f-menu) | Tienda específica | `pya_fresh_naranjo` · navegador | Catálogo de la tienda: todas sus secciones (JSON que descarga la página) |
+| 4 | [PedidosYa Super 24 Plaza Flamingo](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/super-24-plaza-flamingo-menu) | Tienda específica | `pya_super24` · navegador | Catálogo de la tienda: todas sus secciones (JSON que descarga la página) |
+| 5 | [PedidosYa Farmacias](https://www.pedidosya.com.gt/restaurantes?bt=PHARMACY&origin=home&lat=14.64072&lng=-90.51327&areaId=40581&areaName=Zona%25201) | Categoría con varias tiendas | `pya_farmacias` · navegador | Identifica las tiendas de la categoría y escanea el catálogo de cada una |
 | 6 | [Farmacias Batres](https://farmaciasbatres.com/) | Catálogo de farmacia | `batres` · http | Sitemap + payload SSR de Next.js (respeta `robots.txt`, sin `/api/`) |
 | 7 | [Farmacosto](https://farmacosto.com/grupos/descdeportivo) | Grupo de descuentos deportivos | `farmacosto` · navegador | JSON que descarga la página del grupo (el API exige token de sesión) |
 | 8 | [GNC Guatemala](https://gnc.com.gt/) | Catálogo de suplementos | `gnc` · navegador | Feed `/products.json` de Shopify con la sesión del navegador |
@@ -32,6 +32,18 @@ No se evaden esos controles: el **worker de navegador** usa el Chrome real del o
 del proyecto (`.perfil_navegador/`). Si el sitio pide verificación humana, el operador la completa una vez
 en esa ventana y el recolector lee el contenido ya cargado. Si una página queda bloqueada, el error se
 registra para esa tienda y los demás recolectores siguen.
+
+**Cómo se recolecta PedidosYa.** Con DevTools (F12 → Network) se identificó que la página de cada
+tienda descarga su catálogo desde `/groceries/web/v1/vendors/{id}/categories` (secciones y
+subcategorías con su cantidad de productos) y `/groceries/web/v1/vendors/{id}/products?categoryId=…`
+(productos de cada sección: nombre, marca, precio, precio anterior, GTIN). El recolector abre la tienda
+en el Chrome del operador, se desplaza por todas las secciones y **lee esas mismas respuestas**
+(protocolo DevTools), por lo que obtiene también los productos ocultos en los carruseles; «Ver todos»
+solo despliega en pantalla esos mismos productos. Por tienda se registra en la bitácora la cobertura
+(secciones respondidas y productos únicos). No se lanzan consultas propias al API: PedidosYa las
+rechaza (HTTP 403) y su control anti-robots muestra «tráfico inusual». Para que el operador navegue
+la tienda mientras se capturan las respuestas, existe la captura asistida `PYA_CAPTURA_OPERADOR_S`.
+En restaurantes (sin catálogo de supermercado) se leen las tarjetas de producto del menú.
 
 ## 2. Arquitectura
 
@@ -79,6 +91,8 @@ Copie `.env.example` a `.env`. Todas tienen valor por defecto.
 | `MAX_PRODUCTOS` | `400` | Tope de productos por tienda en cada escaneo |
 | `NOVEX_PAUSA` | `1.0` | Pausa (s) entre páginas de Novex |
 | `PYA_MAX_TIENDAS` | `20` | Tiendas por categoría de PedidosYa |
+| `PYA_MAX_DESPLAZAMIENTOS` | `40` | Desplazamientos para cargar todas las secciones de una tienda |
+| `PYA_CAPTURA_OPERADOR_S` | `0` | Segundos de captura asistida mientras el operador navega la tienda |
 | `ESPERA_VERIFICACION_S` | `180` | Tiempo para completar una verificación humana |
 | `CHROME_CDP` | `http://127.0.0.1:9222` | Chrome del operador para el worker de navegador |
 | `DATABASE_URL` | `postgresql://caso:caso@127.0.0.1:5440/caso` | Conexión desde fuera de Docker |
