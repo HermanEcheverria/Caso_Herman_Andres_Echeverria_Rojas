@@ -2,6 +2,7 @@
 
 > Examen General Privado · Ingeniería en Sistemas y Ciencias de la Computación · Universidad del Istmo
 > Herman Andrés Echeverría Rojas · Guatemala, 1 de diciembre de 2026
+> Versión de entrega **1.0** · etiqueta `entrega-final`
 
 Portal web que **recolecta precios** de comercios en Guatemala, los **guarda en PostgreSQL** y permite
 **comparar ofertas del mismo producto entre tiendas** (presentaciones equivalentes por marca, tamaño,
