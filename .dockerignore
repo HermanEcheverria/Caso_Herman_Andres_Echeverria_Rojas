@@ -5,3 +5,7 @@ venv
 __pycache__
 salidas
 *.zip
+.perfil_navegador
+docs
+*.md
+!README.md
