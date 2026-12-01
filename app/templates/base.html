@@ -5,21 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ titulo }}</title>
   <link rel="stylesheet" href="/static/estilo.css">
+  {% block head %}{% endblock %}
 </head>
 <body>
   <header>
     <a class="marca" href="/">{{ titulo }}</a>
-    <nav><a href="/docs">API</a></nav>
+    <nav>
+      <a href="/comparativos">Comparativos</a>
+      <a href="/escaneos">Escaneo</a>
+      <a href="/configuracion">Configuración</a>
+      <a href="/datos">Datos</a>
+      <a href="/docs">API</a>
+    </nav>
   </header>
   <div class="contenedor">
+    {% if tablas is defined %}
     <aside>
       <h3>Tablas</h3>
       <ul>{% for t in tablas %}<li><a href="/t/{{ t }}">{{ t }}</a></li>{% endfor %}</ul>
       {% if vistas %}
-      <h3>Reportes</h3>
+      <h3>Vistas</h3>
       <ul>{% for v in vistas %}<li><a href="/t/{{ v }}">{{ v }}</a></li>{% endfor %}</ul>
       {% endif %}
     </aside>
+    {% endif %}
     <main>{% block contenido %}{% endblock %}</main>
   </div>
 </body>

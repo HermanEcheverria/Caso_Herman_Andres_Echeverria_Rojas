@@ -1,4 +1,7 @@
-"""Portal web genérico: se adapta solo al esquema de la BD.
+"""Portal comparador de precios (FastAPI).
+
+Pantallas del caso en precios.py (Comparativos, Escaneo, Configuración).
+Además, explorador genérico de tablas:
 
 - /                  panel con conteo por tabla
 - /t/{tabla}         listado (tablas y vistas)
@@ -18,15 +21,17 @@ from fastapi.templating import Jinja2Templates
 from psycopg import sql
 
 from . import db
+from .precios import router as router_precios
 
 BASE = Path(__file__).parent
-TITULO = os.getenv("APP_TITULO", "Portal del caso")
+TITULO = os.getenv("APP_TITULO", "Comparador de precios GT")
 LIMITE = 500
 
 app = FastAPI(title=TITULO, description="API y portal del caso (FastAPI + PostgreSQL)")
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 templates = Jinja2Templates(directory=BASE / "templates")
 templates.env.globals["titulo"] = TITULO
+app.include_router(router_precios(templates))
 
 
 def _objeto(nombre: str) -> dict:
@@ -73,7 +78,12 @@ def salud():
     return {"estado": "ok"}
 
 
-@app.get("/", response_class=HTMLResponse)
+@app.get("/")
+def raiz():
+    return RedirectResponse("/comparativos")
+
+
+@app.get("/datos", response_class=HTMLResponse)
 def inicio(request: Request):
     tablas, vistas = _menu()
     conteos = []

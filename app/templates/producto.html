@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block contenido %}
+<p><a href="/comparativos">← Comparativos</a></p>
+<h1>{{ p.nombre }}</h1>
+<p class="nota">Clave de comparación: <code>{{ p.clave_comparacion }}</code></p>
+
+<h2>Precio actual por tienda</h2>
+<table>
+  <thead><tr><th>Tienda</th><th>Fuente</th><th>Nombre en la tienda</th><th>Precio</th><th>Capturado</th><th>Origen</th></tr></thead>
+  <tbody>
+  {% for o in ultimas %}
+    <tr {% if loop.first and ultimas|length > 1 %}class="mejor"{% endif %}>
+      <td>{{ o.tienda }}</td><td>{{ o.fuente }}</td><td>{{ o.nombre_original }}</td>
+      <td><b>{{ o.moneda }} {{ '%.2f' % o.precio }}</b></td>
+      <td class="nota">{{ o.capturado_en.strftime('%d/%m/%Y %H:%M') }}</td>
+      <td><a href="{{ o.url_origen }}" target="_blank" rel="noopener">ver</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Historial de capturas</h2>
+<table>
+  <thead><tr><th>Fecha y hora</th><th>Tienda</th><th>Precio</th><th>Regular</th></tr></thead>
+  <tbody>
+  {% for h in historial %}
+    <tr><td>{{ h.capturado_en.strftime('%d/%m/%Y %H:%M:%S') }}</td><td>{{ h.tienda }}</td>
+        <td>{{ h.moneda }} {{ '%.2f' % h.precio }}</td><td>{{ h.precio_regular or '' }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

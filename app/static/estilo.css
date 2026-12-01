@@ -29,3 +29,21 @@ th { background:#eef1f6; }
 .error { background:#fdecea; padding:8px 12px; border-radius:6px; color:#8a1c14; }
 .nota { color:#667; font-size:.85rem; }
 @media (max-width:700px){ .contenedor{flex-direction:column;} aside{width:auto;border-right:0;border-bottom:1px solid var(--borde);} main{padding:14px;} }
+header nav a { margin-left:18px; }
+.buscador { display:flex; gap:8px; margin:18px 0 6px; flex-wrap:wrap; }
+.buscador input { flex:1; min-width:220px; padding:9px; border:1px solid var(--borde); border-radius:6px; }
+.buscador select { padding:8px; border:1px solid var(--borde); border-radius:6px; }
+.grupo { margin:18px 0; }
+.grupo h3 { margin:6px 0; }
+tr.mejor td { background:#e6f4ea; }
+tr.apagado td { opacity:.55; }
+.estado { padding:2px 8px; border-radius:10px; font-size:.8rem; font-weight:600; background:#eef1f6; }
+.estado.OK { background:#e6f4ea; color:#1e6b34; }
+.estado.PARCIAL, .estado.VACIO { background:#fff4d6; color:#7a5a00; }
+.estado.ERROR { background:#fdecea; color:#8a1c14; }
+.estado.EN_CURSO, .estado.PENDIENTE { background:#e3ecfb; color:#1f3a68; }
+.error-celda { color:#8a1c14; font-size:.8rem; max-width:380px; }
+.acciones { display:flex; gap:6px; }
+.boton[disabled] { opacity:.5; cursor:not-allowed; }
+.ficha { width:auto; }
+pre.error { white-space:pre-wrap; margin:0; }

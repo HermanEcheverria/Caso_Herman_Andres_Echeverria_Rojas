@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Comparativos</h1>
+<div class="tarjetas">
+  <div class="tarjeta"><span class="num">{{ resumen.ofertas }}</span><span>precios capturados</span></div>
+  <div class="tarjeta"><span class="num">{{ resumen.productos }}</span><span>productos</span></div>
+  <div class="tarjeta"><span class="num">{{ resumen.tiendas }}</span><span>tiendas</span></div>
+  <div class="tarjeta"><span class="num">{{ resumen.comparables }}</span><span>en 2+ tiendas</span></div>
+</div>
+
+<form class="buscador" method="get">
+  <input name="q" value="{{ q }}" placeholder="Buscar producto o marca (ej. leche, whey, acetaminofen, martillo)">
+  <select name="minimo">
+    <option value="1" {% if minimo == 1 %}selected{% endif %}>Todas las tiendas</option>
+    <option value="2" {% if minimo == 2 %}selected{% endif %}>En 2+ tiendas</option>
+  </select>
+  <button class="boton">Comparar</button>
+</form>
+<p class="nota">Se comparan presentaciones equivalentes: misma marca, nombre base y tamaño normalizado
+(ml, g, unidades, metros). El precio por unidad permite comparar tamaños distintos.</p>
+
+{% for p in productos %}
+<section class="grupo">
+  <div class="titulo">
+    <h3><a href="/comparativos/{{ p.id }}">{{ p.nombre }}</a></h3>
+    <span class="nota">{% if p.marca %}{{ p.marca }} · {% endif %}{% if p.tamano %}{{ '%g' % p.tamano }} {{ p.unidad }} · {% endif %}{{ p.tiendas }} tienda(s)</span>
+  </div>
+  <table>
+    <thead><tr><th>Tienda</th><th>Producto en la tienda</th><th>Precio</th><th>Precio/unidad</th><th>Capturado</th><th>Origen</th></tr></thead>
+    <tbody>
+    {% for o in ofertas.get(p.id, []) %}
+      <tr {% if loop.first and p.tiendas > 1 %}class="mejor"{% endif %}>
+        <td>{{ o.tienda }}<br><span class="nota">{{ o.fuente }}</span></td>
+        <td>{{ o.nombre_original }}</td>
+        <td><b>{{ o.moneda }} {{ '%.2f' % o.precio }}</b>{% if o.precio_regular and o.precio_regular > o.precio %}<br><s class="nota">{{ '%.2f' % o.precio_regular }}</s>{% endif %}</td>
+        <td>{% if o.precio_por_unidad %}{{ '%.4f' % o.precio_por_unidad }} /{{ o.unidad }}{% endif %}</td>
+        <td class="nota">{{ o.capturado_en.strftime('%d/%m/%Y %H:%M') }}</td>
+        <td><a href="{{ o.url_origen }}" target="_blank" rel="noopener">ver</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% else %}
+<p>Sin resultados. {% if not q %}Ejecuta escaneos desde <a href="/configuracion">Configuración</a>.{% endif %}</p>
+{% endfor %}
+{% endblock %}

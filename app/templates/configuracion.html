@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Configuración de recolectores</h1>
+<p class="nota">Un recolector deshabilitado queda fuera de las ejecuciones generales.
+«Escanear ahora» lo ejecuta de inmediato. Los de tipo <b>navegador</b> los atiende el worker local
+(<code>python -m recolectores.worker --tipo navegador</code>).</p>
+<table>
+  <thead><tr><th>#</th><th>Recolector</th><th>Alcance</th><th>Tipo</th><th>Estado</th><th>Último escaneo</th><th>Acciones</th></tr></thead>
+  <tbody>
+  {% for r in recolectores %}
+    <tr class="{{ '' if r.habilitado else 'apagado' }}">
+      <td>{{ r.id }}</td>
+      <td><b>{{ r.nombre }}</b></td>
+      <td>{{ r.alcance }}</td>
+      <td>{{ r.tipo }}</td>
+      <td>{% if r.habilitado %}<span class="estado OK">Habilitado</span>{% else %}<span class="estado ERROR">Deshabilitado</span>{% endif %}</td>
+      <td>{% if r.id in activos %}<span class="estado EN_CURSO">{{ activos[r.id] }}</span>
+          {% elif r.estado %}<a href="/escaneos/{{ r.ultimo_escaneo }}"><span class="estado {{ r.estado }}">{{ r.estado }}</span></a> {{ r.productos }} prod.
+          {% else %}—{% endif %}</td>
+      <td class="acciones">
+        <form method="post" action="/recolectores/{{ r.id }}/habilitar">
+          <button class="boton sec">{{ 'Deshabilitar' if r.habilitado else 'Habilitar' }}</button></form>
+        <form method="post" action="/recolectores/{{ r.id }}/escanear">
+          <button class="boton" {% if r.id in activos %}disabled{% endif %}>Escanear ahora</button></form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

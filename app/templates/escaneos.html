@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block head %}<meta http-equiv="refresh" content="10">{% endblock %}
+{% block contenido %}
+<div class="titulo">
+  <h1>Escaneo</h1>
+  <form method="post" action="/escaneos/general"><button class="boton">Ejecución general (habilitados)</button></form>
+</div>
+
+<h2>Evidencia por enlace</h2>
+<table>
+  <thead><tr><th>#</th><th>Recolector</th><th>Alcance</th><th>Habilitado</th><th>Último estado</th><th>Fecha y hora</th><th>Productos</th><th>Tiendas</th></tr></thead>
+  <tbody>
+  {% for r in recolectores %}
+    <tr>
+      <td>{{ r.id }}</td>
+      <td><a href="/escaneos?recolector={{ r.id }}">{{ r.nombre }}</a></td>
+      <td>{{ r.alcance }}</td>
+      <td>{{ 'Sí' if r.habilitado else 'No' }}</td>
+      <td>{% if r.estado %}<span class="estado {{ r.estado }}">{{ r.estado }}</span>{% else %}—{% endif %}</td>
+      <td class="nota">{{ r.fin.strftime('%d/%m/%Y %H:%M') if r.fin else '' }}</td>
+      <td>{{ r.productos if r.productos is not none else '' }}</td>
+      <td>{{ r.tiendas }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Registro de ejecuciones {% if filtro %}<a class="nota" href="/escaneos">(ver todas)</a>{% endif %}</h2>
+<p class="nota">La página se actualiza cada 10 s.</p>
+<table>
+  <thead><tr><th>ID</th><th>Recolector</th><th>Origen</th><th>Estado</th><th>Solicitado</th><th>Inicio</th><th>Fin</th><th>Productos</th><th>Tiendas</th><th>Error</th></tr></thead>
+  <tbody>
+  {% for e in filas %}
+    <tr>
+      <td><a href="/escaneos/{{ e.id }}">{{ e.id }}</a></td>
+      <td>{{ e.recolector }}</td>
+      <td>{{ e.origen }}</td>
+      <td><span class="estado {{ e.estado }}">{{ e.estado }}</span></td>
+      <td class="nota">{{ e.solicitado_en.strftime('%d/%m %H:%M:%S') }}</td>
+      <td class="nota">{{ e.inicio.strftime('%H:%M:%S') if e.inicio else '' }}</td>
+      <td class="nota">{{ e.fin.strftime('%H:%M:%S') if e.fin else '' }}</td>
+      <td>{{ e.productos }}</td>
+      <td>{{ e.tiendas }}</td>
+      <td class="error-celda">{{ (e.error or '')[:160] }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="10">Sin escaneos todavía.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
