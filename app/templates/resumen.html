@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block titulo_pagina %}Resumen{% endblock %}
+{% block contenido %}
+<h1>Resumen</h1>
+<p class="sub">Monitoreo de precios de comercios en Guatemala · PostgreSQL · {{ t.activos }} de {{ t.recolectores }} recolectores habilitados</p>
+
+<div class="tarjetas">
+  <div class="tarjeta"><span class="etiqueta">Precios capturados</span><span class="num">{{ '{:,}'.format(t.ofertas) }}</span></div>
+  <div class="tarjeta"><span class="etiqueta">Productos normalizados</span><span class="num">{{ '{:,}'.format(t.productos) }}</span></div>
+  <div class="tarjeta"><span class="etiqueta">Tiendas cubiertas</span><span class="num">{{ t.tiendas }}</span></div>
+  <div class="tarjeta"><span class="etiqueta">Recolectores</span><span class="num">{{ t.activos }}<small> / {{ t.recolectores }} activos</small></span></div>
+</div>
+
+<div class="rejilla">
+{% for s in sectores %}
+  <section class="panel sector">
+    <div class="etiqueta">Guatemala · {{ s.sector }}</div>
+    <div class="num">{{ '{:,}'.format(s.comparables) }} <small>productos comparables</small></div>
+    <div class="nota">{{ '{:,}'.format(s.productos) }} precios en {{ s.tiendas|length }} tienda(s){% if s.ultimo %} · último dato {{ s.ultimo.strftime('%Y-%m-%d %H:%M') }}{% endif %}</div>
+    <div class="lista">
+      {% for nombre, n in s.tiendas[:8] %}<div><span>{{ nombre }}</span><span class="num-col">{{ '{:,}'.format(n) }}</span></div>{% else %}<div class="nota">Sin datos todavía</div>{% endfor %}
+      {% if s.tiendas|length > 8 %}<div class="nota">… y {{ s.tiendas|length - 8 }} tienda(s) más</div>{% endif %}
+    </div>
+    <a class="boton sec chico" href="/comparativos?sector={{ s.sector|urlencode }}">Tablero comparativo</a>
+  </section>
+{% endfor %}
+</div>
+
+<section class="panel">
+  <div class="titulo"><h2>Últimos escaneos</h2><a href="/escaneos">Ver registro completo →</a></div>
+  <div class="scroll"><table>
+    <thead><tr><th>#</th><th>Recolector</th><th>Origen</th><th>Inicio</th><th>Fin</th><th>Estado</th><th class="num-col">Productos</th><th>Detalle</th></tr></thead>
+    <tbody>
+    {% for e in escaneos %}
+      <tr>
+        <td><a href="/escaneos/{{ e.id }}">{{ e.id }}</a></td><td>{{ e.recolector }}</td><td><span class="chip">{{ e.origen }}</span></td>
+        <td class="nota">{{ e.inicio.strftime('%Y-%m-%d %H:%M:%S') if e.inicio else '—' }}</td>
+        <td class="nota">{{ e.fin.strftime('%Y-%m-%d %H:%M:%S') if e.fin else '—' }}</td>
+        <td><span class="estado {{ e.estado }}">{{ e.estado }}</span></td>
+        <td class="num-col">{{ e.productos }}</td>
+        <td class="error-celda">{{ (e.error or '')[:90] }}</td>
+      </tr>
+    {% else %}<tr><td colspan="8" class="nota">Aún no hay escaneos. Lánzalos desde <a href="/escaneos">Escaneo</a>.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}

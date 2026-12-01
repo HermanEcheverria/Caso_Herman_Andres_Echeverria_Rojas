@@ -88,11 +88,6 @@ def salud():
     return {"estado": "ok"}
 
 
-@app.get("/")
-def raiz():
-    return RedirectResponse("/comparativos")
-
-
 @app.get("/datos", response_class=HTMLResponse)
 def inicio(request: Request):
     tablas, vistas = _menu()
