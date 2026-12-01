@@ -1,100 +1,190 @@
-# [Nombre del caso]
+# Portal de monitoreo y comparación de precios — Guatemala
 
 > Examen General Privado · Ingeniería en Sistemas y Ciencias de la Computación · Universidad del Istmo
-> Autor: Herman Andrés Echeverría Rojas · Guatemala, 1 de diciembre de 2026
+> Herman Andrés Echeverría Rojas · Guatemala, 1 de diciembre de 2026
 
-## 1. Descripción
+Portal web que **recolecta precios** de comercios en Guatemala, los **guarda en PostgreSQL** y permite
+**comparar ofertas del mismo producto entre tiendas** (presentaciones equivalentes por marca, tamaño,
+unidad y variante).
 
-[Organización, problema y objetivo en 2–3 líneas.]
+| | |
+|---|---|
+| Portal | FastAPI + Jinja2 (Python 3.13) |
+| Recolectores | Python independientes: `requests` + BeautifulSoup y navegador asistido (Playwright + Chrome) |
+| Base de datos | PostgreSQL 17 |
+| Despliegue | Docker Compose |
 
-**Solución:** portal web + API (FastAPI) sobre PostgreSQL, con scripts Python para carga de datos y reportes. Todo se despliega con Docker Compose.
+## 1. Fuentes de escaneo (los 8 enlaces obligatorios)
+
+| # | Fuente | Alcance | Recolector | Técnica |
+|---|---|---|---|---|
+| 1 | [Novex](https://www.novex.com.gt) | Catálogo de ferretería | `novex` · http | HTML del servidor, categorías hoja del menú |
+| 2 | [PedidosYa Supermercados](https://www.pedidosya.com.gt/restaurantes?bt=GROCERIES&origin=home&lat=14.64072&lng=-90.51327&areaId=40581&areaName=Zona%25201) | Categoría con varias tiendas | `pya_super` · navegador | Identifica las tiendas de la categoría y escanea cada una |
+| 3 | [PedidosYa Mi Super Fresh Naranjo](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/mi-super-fresh-naranjo-eb9c30ad-0255-436e-9a87-bef0f0f8c33f-menu) | Tienda específica | `pya_fresh_naranjo` · navegador | Tarjetas de producto del menú |
+| 4 | [PedidosYa Super 24 Plaza Flamingo](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/super-24-plaza-flamingo-menu) | Tienda específica | `pya_super24` · navegador | Tarjetas de producto del menú |
+| 5 | [PedidosYa Farmacias](https://www.pedidosya.com.gt/restaurantes?bt=PHARMACY&origin=home&lat=14.64072&lng=-90.51327&areaId=40581&areaName=Zona%25201) | Categoría con varias tiendas | `pya_farmacias` · navegador | Identifica las tiendas de la categoría y escanea cada una |
+| 6 | [Farmacias Batres](https://farmaciasbatres.com/) | Catálogo de farmacia | `batres` · http | Sitemap + payload SSR de Next.js (respeta `robots.txt`, sin `/api/`) |
+| 7 | [Farmacosto](https://farmacosto.com/grupos/descdeportivo) | Grupo de descuentos deportivos | `farmacosto` · navegador | JSON que descarga la página del grupo (el API exige token de sesión) |
+| 8 | [GNC Guatemala](https://gnc.com.gt/) | Catálogo de suplementos | `gnc` · navegador | Feed `/products.json` de Shopify con la sesión del navegador |
+
+**Sitios con acceso restringido.** GNC y PedidosYa usan Cloudflare; PedidosYa además HUMAN (anti-robots).
+No se evaden esos controles: el **worker de navegador** usa el Chrome real del operador con un perfil
+del proyecto (`.perfil_navegador/`). Si el sitio pide verificación humana, el operador la completa una vez
+en esa ventana y el recolector lee el contenido ya cargado. Si una página queda bloqueada, el error se
+registra para esa tienda y los demás recolectores siguen.
 
 ## 2. Arquitectura
 
 ```mermaid
 flowchart LR
-    U["Usuario"] -->|HTTP :8000| P["Portal + API<br/>FastAPI"]
-    P -->|SQL| DB[("PostgreSQL 17")]
-    S["Scripts Python<br/>ETL / reportes"] --> DB
-    F[/"CSV / Excel"/] --> S
-    S --> R[/"Reportes"/]
+    OP["Operador<br/>(navegador)"] -->|HTTP :8000| APP
+    subgraph DC["Docker Compose"]
+        APP["Portal web + API<br/>FastAPI · Jinja2"]
+        WH["Worker http<br/>+ programador"]
+        DB[("PostgreSQL 17")]
+        ADM["Adminer :8081"]
+    end
+    subgraph HOST["Máquina del operador"]
+        WN["Worker navegador<br/>Playwright"]
+        CH["Chrome · perfil del proyecto<br/>CDP :9222"]
+    end
+    APP -->|"encola escaneos /<br/>habilita recolectores"| DB
+    WH -->|"toma escaneos http"| DB
+    WN -->|"toma escaneos navegador"| DB
+    WH -->|HTTPS| S1["Novex · Batres"]
+    WN --> CH -->|HTTPS| S2["PedidosYa · GNC · Farmacosto"]
+    ADM --> DB
 ```
 
-Detalle y decisiones de diseño: [docs/arquitectura.md](docs/arquitectura.md)
-Esquema de la base de datos (ER + diccionario): [docs/esquema_bd.md](docs/esquema_bd.md)
+Detalle de componentes y flujo de datos: [docs/arquitectura.md](docs/arquitectura.md) ·
+Esquema PostgreSQL (tablas, claves y relaciones): [docs/esquema_bd.md](docs/esquema_bd.md)
 
 ## 3. Requisitos
 
-- Docker Desktop (con Docker Compose v2)
+- Docker Desktop 4.x con Docker Compose v2 (probado con Docker 29.4)
 - Git
-- *(Opcional, modo sin Docker)* Python 3.11+ y PostgreSQL 15+
+- Para los recolectores con navegador: Python 3.11+ y Google Chrome en la máquina del operador
+- ~2 GB libres de disco (imágenes de Python y PostgreSQL)
 
-## 4. Despliegue con Docker (recomendado)
+## 4. Variables de entorno
+
+Copie `.env.example` a `.env`. Todas tienen valor por defecto.
+
+| Variable | Defecto | Uso |
+|---|---|---|
+| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | `caso` / `caso` / `caso` | Credenciales de la BD del contenedor |
+| `DB_PORT` | `5440` | Puerto de PostgreSQL publicado en el host |
+| `APP_PORT` | `8000` | Puerto del portal |
+| `ADMINER_PORT` | `8081` | Puerto de Adminer |
+| `MAX_PRODUCTOS` | `400` | Tope de productos por tienda en cada escaneo |
+| `NOVEX_PAUSA` | `1.0` | Pausa (s) entre páginas de Novex |
+| `PYA_MAX_TIENDAS` | `20` | Tiendas por categoría de PedidosYa |
+| `ESPERA_VERIFICACION_S` | `180` | Tiempo para completar una verificación humana |
+| `CHROME_CDP` | `http://127.0.0.1:9222` | Chrome del operador para el worker de navegador |
+| `DATABASE_URL` | `postgresql://caso:caso@127.0.0.1:5440/caso` | Conexión desde fuera de Docker |
+
+## 5. Despliegue con Docker
 
 ```bash
-git clone <url-del-repo>
-cd <carpeta-del-repo>
-cp .env.example .env          # en PowerShell: Copy-Item .env.example .env
+git clone https://github.com/HermanEcheverria/Caso_Herman_Andres_Echeverria_Rojas.git
+cd Caso_Herman_Andres_Echeverria_Rojas
+cp .env.example .env            # PowerShell: Copy-Item .env.example .env
 docker compose up -d --build
 ```
 
-| Servicio | URL |
-|---|---|
-| Portal | http://localhost:8000 |
-| API (Swagger) | http://localhost:8000/docs |
-| Adminer (BD) | http://localhost:8081 — sistema PostgreSQL, servidor `db`, usuario/clave/BD `caso` |
-| PostgreSQL desde el host | `127.0.0.1:5440` |
-
-La base se crea sola con los scripts de `db/init/` (esquema → datos → vistas) **la primera vez**.
-Para recrearla desde cero:
+**Inicialización de PostgreSQL.** Al crear el volumen por primera vez, el contenedor `db` ejecuta en
+orden `db/init/01_esquema.sql` (tablas, claves, índices), `02_datos.sql` (los 8 recolectores) y
+`03_vistas.sql` (vistas de comparación). Para reiniciar la base desde cero:
 
 ```bash
 docker compose down -v && docker compose up -d --build
 ```
 
-### Scripts Python dentro de Docker
-
-```bash
-docker compose run --rm scripts scripts/cargar_datos.py data/ejemplo_clientes.csv --tabla cliente
-docker compose run --rm scripts scripts/reporte.py --vista v_ventas_por_cliente
-docker compose run --rm scripts scripts/generar_er.py
-```
-
-## 5. Ejecución sin Docker
-
-```bash
-python -m venv .venv
-.venv\Scripts\activate             # Linux/Mac: source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env               # ajustar DATABASE_URL a su PostgreSQL
-python scripts/init_db.py          # crea tablas, datos y vistas (--reset para recrear)
-python -m uvicorn app.main:app --reload      # http://localhost:8000
-```
-
-## 6. Scripts
-
-| Script | Qué hace |
+| Servicio | Acceso |
 |---|---|
-| `scripts/init_db.py` | Ejecuta `db/init/*.sql` en orden (no necesita `psql`) |
-| `scripts/cargar_datos.py` | Carga CSV/Excel a una tabla: normaliza columnas, quita vacíos y duplicados |
-| `scripts/reporte.py` | Ejecuta una vista o SQL y exporta a CSV/XLSX en `salidas/` |
-| `scripts/generar_er.py` | Regenera `docs/esquema_bd.md` (diagrama ER Mermaid) desde la BD real |
+| Portal | http://localhost:8000 |
+| API (OpenAPI) | http://localhost:8000/docs |
+| Adminer | http://localhost:8081 — Sistema *PostgreSQL*, servidor `db`, usuario/clave/BD `caso` |
+| PostgreSQL | `localhost:5440` |
 
-## 7. Estructura
+## 6. Worker de navegador (PedidosYa, GNC, Farmacosto)
+
+Corre en la máquina del operador porque necesita Chrome con pantalla para la verificación humana.
+
+```powershell
+pip install -r requirements-navegador.txt
+# 1) Abrir Chrome con el perfil del proyecto y el puerto de depuración
+& "C:\Program Files\Google\Chrome\Application\chrome.exe" --user-data-dir="$PWD\.perfil_navegador" --remote-debugging-port=9222 https://www.pedidosya.com.gt https://gnc.com.gt
+# 2) Completar la verificación si el sitio la pide, y dejar la ventana abierta
+# 3) Atender la cola de escaneos de tipo navegador
+python -m recolectores.worker --tipo navegador
+```
+
+Si no hay un Chrome con el puerto 9222, el worker abre uno propio con el mismo perfil.
+
+## 7. Cómo lanzar un escaneo
+
+- **Portal → Configuración:** cada recolector tiene su interruptor (habilitar/deshabilitar) y
+  **«Escanear ahora»**. Uno deshabilitado queda fuera de las siguientes ejecuciones generales.
+- **Portal → Escaneo:** «Qué escanear» → todo lo habilitado, un sector o un recolector.
+- **Programado:** en Configuración se define la repetición (cada N horas desde una hora de inicio y
+  cuántos recolectores en paralelo). El worker de Docker la ejecuta sola.
+- **Consola:**
+  ```bash
+  docker compose exec worker python -m recolectores.worker --general      # ejecución general
+  docker compose exec worker python -m recolectores.worker --ahora novex  # un recolector
+  ```
+
+**Registro de escaneos** (Portal → Escaneo y el detalle de cada ejecución): estado
+(`PENDIENTE`, `EN_CURSO`, `OK`, `PARCIAL`, `ERROR`), fecha y hora de inicio y fin, cantidad de productos,
+detalle del error y bitácora con hora. En las categorías de PedidosYa se listan **las tiendas cubiertas
+y el resultado de cada una**. El error de un recolector o de una tienda queda registrado y no detiene
+a los demás.
+
+## 8. Cómo consultar los comparativos
+
+- **Portal → Comparativos:** elija sector y «Mi tienda». Muestra posición de precio contra el mercado,
+  nivel de precios por tienda, frente a frente, quién tiene el precio más bajo, productos a revisar y la
+  lista de productos comparables con el precio en cada tienda, el precio por unidad y la URL de origen.
+- **Buscar:** campo «Buscar producto» (por nombre o marca).
+- **API:** `GET /api/comparar?q=leche` · `GET /api/recolectores`.
+- **SQL:** vistas `v_ultima_oferta` y `v_comparativo`.
+
+**Presentaciones equivalentes.** Cada oferta se normaliza (`recolectores/normalizar.py`): se extrae
+tamaño y unidad del nombre y se lleva a unidad base (ml, g, unidades, metros: `1 L` = `1000 ml`,
+`6 x 600 ml` = `3600 ml`, `5 lbs` = `2268 g`); la concentración (`500 mg`) y la variante se conservan.
+La **clave de comparación** = palabras del nombre (sin acentos ni ruido, ordenadas) + tamaño normalizado.
+Ofertas de tiendas distintas con la misma clave se comparan; el precio por unidad compara tamaños
+distintos. Para rehacer el emparejado tras cambiar las reglas: `python scripts/reemparejar.py`.
+
+## 9. Ejecución sin Docker (procedimiento alternativo)
+
+Desde un entorno limpio con Python 3.11+ y PostgreSQL 15+:
+
+```bash
+python -m venv .venv && .venv\Scripts\activate      # Linux/Mac: source .venv/bin/activate
+pip install -r requirements-navegador.txt
+createdb -U postgres caso
+set DATABASE_URL=postgresql://postgres:<clave>@127.0.0.1:5432/caso   # Linux/Mac: export ...
+python scripts/init_db.py                            # ejecuta db/init/*.sql en orden
+python -m uvicorn app.main:app --port 8000           # portal
+python -m recolectores.worker --tipo todos --programador   # recolectores
+```
+
+## 10. Estructura
 
 ```
-├── app/                 Portal y API (FastAPI + Jinja2)
-├── scripts/             Scripts Python (ETL, reportes, ER)
+├── app/                 Portal (FastAPI): precios.py (pantallas), main.py, templates/, static/
+├── recolectores/        Un módulo por fuente + motor, worker, programación, normalización y navegador
+├── scripts/             init_db.py, reemparejar.py, generar_er.py, reporte.py
 ├── db/init/             01_esquema.sql · 02_datos.sql · 03_vistas.sql
-├── data/                Archivos de entrada
-├── docs/                Arquitectura y esquema de BD
-├── salidas/             Reportes generados (no se versionan)
-├── Dockerfile
-├── docker-compose.yml
-└── .env.example
+├── docs/                arquitectura.md · esquema_bd.md
+├── Dockerfile · docker-compose.yml · requirements*.txt · .env.example
 ```
 
-## 8. Versionado
+## 11. Entrega
 
-Historial en GitHub con commits pequeños y descriptivos (`feat:`, `fix:`, `docs:`).
-Entrega: `.\empaquetar.ps1` genera el ZIP de la última versión (`git archive` del último commit).
+- Repositorio: https://github.com/HermanEcheverria/Caso_Herman_Andres_Echeverria_Rojas (privado, colaborador `tono88`)
+- ZIP de la última versión: `.\empaquetar.ps1` genera `Caso_Herman_Andres_Echeverria_Rojas_<fecha>.zip`
+  con `git archive` del mismo commit publicado en GitHub. El identificador del commit evaluado se indica en
+  [ENTREGA.md](ENTREGA.md).
