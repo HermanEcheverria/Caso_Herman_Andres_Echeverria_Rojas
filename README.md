@@ -43,7 +43,7 @@ docker compose up -d --build
 | Portal | http://localhost:8000 |
 | API (Swagger) | http://localhost:8000/docs |
 | Adminer (BD) | http://localhost:8081 — sistema PostgreSQL, servidor `db`, usuario/clave/BD `caso` |
-| PostgreSQL desde el host | `localhost:5440` |
+| PostgreSQL desde el host | `127.0.0.1:5440` |
 
 La base se crea sola con los scripts de `db/init/` (esquema → datos → vistas) **la primera vez**.
 Para recrearla desde cero:

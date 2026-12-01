@@ -20,7 +20,7 @@ from psycopg.rows import dict_row
 from .motor import ejecutar
 
 load_dotenv()
-DSN = os.getenv("DATABASE_URL", "postgresql://caso:caso@localhost:5440/caso")
+DSN = os.getenv("DATABASE_URL", "postgresql://caso:caso@127.0.0.1:5440/caso?connect_timeout=10")
 
 
 def encolar_general(conn, tipo=None) -> int:

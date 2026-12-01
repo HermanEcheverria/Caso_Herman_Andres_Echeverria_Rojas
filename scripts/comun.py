@@ -14,7 +14,7 @@ load_dotenv(RAIZ / ".env")
 
 
 def url_bd() -> str:
-    return os.getenv("DATABASE_URL", "postgresql://caso:caso@localhost:5440/caso")
+    return os.getenv("DATABASE_URL", "postgresql://caso:caso@127.0.0.1:5440/caso")
 
 
 def motor():
