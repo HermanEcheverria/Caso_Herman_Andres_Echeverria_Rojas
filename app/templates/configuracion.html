@@ -1,30 +1,46 @@
 {% extends "base.html" %}
+{% block titulo_pagina %}Configuración{% endblock %}
 {% block contenido %}
-<h1>Configuración de recolectores</h1>
-<p class="nota">Un recolector deshabilitado queda fuera de las ejecuciones generales.
-«Escanear ahora» lo ejecuta de inmediato. Los de tipo <b>navegador</b> los atiende el worker local
-(<code>python -m recolectores.worker --tipo navegador</code>).</p>
-<table>
-  <thead><tr><th>#</th><th>Recolector</th><th>Alcance</th><th>Tipo</th><th>Estado</th><th>Último escaneo</th><th>Acciones</th></tr></thead>
-  <tbody>
-  {% for r in recolectores %}
-    <tr class="{{ '' if r.habilitado else 'apagado' }}">
-      <td>{{ r.id }}</td>
-      <td><b>{{ r.nombre }}</b></td>
-      <td>{{ r.alcance }}</td>
-      <td>{{ r.tipo }}</td>
-      <td>{% if r.habilitado %}<span class="estado OK">Habilitado</span>{% else %}<span class="estado ERROR">Deshabilitado</span>{% endif %}</td>
-      <td>{% if r.id in activos %}<span class="estado EN_CURSO">{{ activos[r.id] }}</span>
-          {% elif r.estado %}<a href="/escaneos/{{ r.ultimo_escaneo }}"><span class="estado {{ r.estado }}">{{ r.estado }}</span></a> {{ r.productos }} prod.
-          {% else %}—{% endif %}</td>
-      <td class="acciones">
-        <form method="post" action="/recolectores/{{ r.id }}/habilitar">
-          <button class="boton sec">{{ 'Deshabilitar' if r.habilitado else 'Habilitar' }}</button></form>
-        <form method="post" action="/recolectores/{{ r.id }}/escanear">
-          <button class="boton" {% if r.id in activos %}disabled{% endif %}>Escanear ahora</button></form>
-      </td>
-    </tr>
-  {% endfor %}
-  </tbody>
-</table>
+<h1>Configuración</h1>
+<p class="sub">Los cambios se guardan al instante y aplican desde la siguiente ejecución.</p>
+{% if msg %}<div class="aviso">{{ msg }}</div>{% endif %}
+
+<form class="panel" method="post" action="/configuracion/programacion">
+  <h2>Repetición del escaneo general</h2>
+  <p class="nota">La ejecución general corre sola según este horario e incluye solo los recolectores habilitados.</p>
+  <div class="campos">
+    <label><span class="etiqueta">Activa</span><input type="checkbox" name="activa" {% if conf.activa %}checked{% endif %} style="width:20px;height:20px"></label>
+    <label><span class="etiqueta">Repetir cada (horas)</span><input type="number" name="cada_horas" min="1" max="168" value="{{ conf.cada_horas }}" style="width:120px"></label>
+    <label><span class="etiqueta">Hora de inicio</span><input type="time" name="hora_inicio" value="{{ conf.hora_inicio.strftime('%H:%M') }}"></label>
+    <label><span class="etiqueta">Recolectores en paralelo</span><input type="number" name="paralelos" min="1" max="8" value="{{ conf.paralelos }}" style="width:120px"></label>
+    <button class="boton">Guardar</button>
+  </div>
+  {% if conf.ultima_general %}<p class="nota">Última ejecución general: {{ conf.ultima_general.strftime('%Y-%m-%d %H:%M') }}</p>{% endif %}
+</form>
+
+{% for sector, recs in grupos.items() %}
+<section class="panel">
+  <h2>{{ sector }}</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>#</th><th>Recolector</th><th>Alcance</th><th>Tipo</th><th>Escanear</th><th>Último escaneo</th><th>Nota</th><th></th></tr></thead>
+    <tbody>
+    {% for r in recs %}
+      <tr class="{{ '' if r.habilitado else 'apagado' }}">
+        <td>{{ r.id }}</td>
+        <td><b>{{ r.nombre }}</b>{% if r.es_categoria %}<br><span class="chip">categoría · {{ r.tiendas }} tiendas</span>{% endif %}</td>
+        <td class="nota">{{ r.alcance }}</td>
+        <td><span class="chip">{{ r.tipo }}</span></td>
+        <td><form class="en-linea" method="post" action="/recolectores/{{ r.id }}/habilitar">
+              <button class="switch {{ 'on' if r.habilitado }}" title="{{ 'Deshabilitar' if r.habilitado else 'Habilitar' }}" aria-label="{{ 'Deshabilitar' if r.habilitado else 'Habilitar' }} {{ r.nombre }}"></button></form></td>
+        <td>{% if r.estado %}<a href="/escaneos/{{ r.ultimo_escaneo }}"><span class="estado {{ r.estado }}">{{ r.estado }}</span></a>
+            <span class="nota">{{ r.productos }} prod.</span>{% else %}<span class="nota">—</span>{% endif %}</td>
+        <td class="nota" style="max-width:340px">{{ r.nota or '' }}</td>
+        <td><form class="en-linea" method="post" action="/recolectores/{{ r.id }}/escanear">
+              <button class="boton chico" {% if r.estado in ('PENDIENTE','EN_CURSO') %}disabled{% endif %}>Escanear ahora</button></form></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endfor %}
 {% endblock %}
