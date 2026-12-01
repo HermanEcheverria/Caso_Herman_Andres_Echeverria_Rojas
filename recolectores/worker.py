@@ -1,36 +1,28 @@
 """Worker de escaneos.
 
-Toma los escaneos PENDIENTES (creados por "Escanear ahora" o por una ejecución
+Toma los escaneos PENDIENTES (creados por «Escanear ahora» o por una ejecución
 general) y los ejecuta. Los recolectores deshabilitados no entran a la general.
 
-  python -m recolectores.worker                  # bucle: atiende la cola (tipo http)
-  python -m recolectores.worker --tipo navegador # atiende recolectores con navegador
-  python -m recolectores.worker --general        # encola una ejecución general y sale
-  python -m recolectores.worker --ahora novex    # escanea un recolector ya y sale
+  python -m recolectores.worker --tipo http --programador  # Docker: cola http + horario
+  python -m recolectores.worker --tipo navegador           # local: PedidosYa, GNC, Farmacosto
+  python -m recolectores.worker --general                  # encola una ejecución general y sale
+  python -m recolectores.worker --ahora novex              # escanea un recolector ya y sale
 """
 import argparse
 import os
 import time
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
 
 import psycopg
 from dotenv import load_dotenv
 from psycopg.rows import dict_row
 
 from .motor import ejecutar
+from .programacion import TZ, encolar_general, proxima
 
 load_dotenv()
 DSN = os.getenv("DATABASE_URL", "postgresql://caso:caso@127.0.0.1:5440/caso?connect_timeout=10")
-
-
-def encolar_general(conn, tipo=None) -> int:
-    q = """INSERT INTO escaneo (recolector_id, origen)
-           SELECT id, 'general' FROM recolector
-           WHERE habilitado AND (%(t)s::text IS NULL OR tipo = %(t)s)
-             AND NOT EXISTS (SELECT 1 FROM escaneo e WHERE e.recolector_id = recolector.id
-                             AND e.estado IN ('PENDIENTE','EN_CURSO'))
-           RETURNING id"""
-    return len(conn.execute(q, {"t": tipo}).fetchall())
 
 
 def encolar(conn, clave) -> int:
@@ -55,11 +47,11 @@ def tomar(conn, tipo):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--tipo", choices=["http", "navegador", "todos"], default=os.getenv("WORKER_TIPO", "http"))
+    ap.add_argument("--programador", action="store_true",
+                    help="lanza la ejecución general según la tabla configuracion")
     ap.add_argument("--general", action="store_true", help="encola una ejecución general y sale")
     ap.add_argument("--ahora", metavar="CLAVE", help="escanea ese recolector y sale")
-    ap.add_argument("--intervalo-general", type=int, default=int(os.getenv("INTERVALO_GENERAL_MIN", "0")),
-                    help="minutos entre ejecuciones generales automáticas (0 = desactivado)")
-    ap.add_argument("--paralelos", type=int, default=0, help="escaneos simultáneos")
+    ap.add_argument("--paralelos", type=int, default=0, help="escaneos simultáneos (por defecto, configuración)")
     args = ap.parse_args()
 
     with psycopg.connect(DSN, row_factory=dict_row, autocommit=True) as conn:
@@ -70,17 +62,18 @@ def main():
             ejecutar(DSN, encolar(conn, args.ahora))
             return
 
-        # http: varios recolectores en paralelo; navegador: uno a la vez (una sola ventana de Chrome)
-        paralelos = args.paralelos or (1 if args.tipo == "navegador" else 4)
-        # escaneos que quedaron EN_CURSO por un reinicio del worker -> ERROR registrado
-        n = conn.execute(
+        conf = conn.execute("SELECT * FROM configuracion WHERE id = 1").fetchone()
+        # http: varios en paralelo; navegador: uno a la vez (una sola ventana de Chrome)
+        paralelos = args.paralelos or (1 if args.tipo == "navegador" else (conf["paralelos"] if conf else 4))
+        n = conn.execute(  # escaneos que quedaron EN_CURSO por un reinicio -> ERROR registrado
             """UPDATE escaneo e SET estado='ERROR', fin=now(),
                       error='Interrumpido: el worker se reinició durante el escaneo'
                FROM recolector r WHERE r.id = e.recolector_id AND e.estado='EN_CURSO'
                  AND (%(t)s = 'todos' OR r.tipo = %(t)s) RETURNING e.id""", {"t": args.tipo}).fetchall()
         if n:
             print(f"{len(n)} escaneo(s) interrumpidos marcados como ERROR", flush=True)
-        print(f"Worker '{args.tipo}' atendiendo la cola ({paralelos} en paralelo)...", flush=True)
+        print(f"Worker '{args.tipo}' atendiendo la cola ({paralelos} en paralelo)"
+              f"{' + programador' if args.programador else ''}...", flush=True)
 
         def correr(eid):
             try:
@@ -90,14 +83,15 @@ def main():
                     c2.execute("UPDATE escaneo SET estado='ERROR', fin=now(), error=%s WHERE id=%s",
                                (f"Fallo del worker: {e}", eid))
 
-        proxima_general = time.time() + args.intervalo_general * 60
-        en_curso = set()
+        en_curso, revisar_prog = set(), 0.0
         with ThreadPoolExecutor(max_workers=paralelos) as pool:
             while True:
-                if args.intervalo_general and time.time() >= proxima_general:
-                    n = encolar_general(conn, None if args.tipo == "todos" else args.tipo)
-                    print(f"Ejecución general automática: {n} encolados", flush=True)
-                    proxima_general = time.time() + args.intervalo_general * 60
+                if args.programador and time.time() >= revisar_prog:
+                    revisar_prog = time.time() + 30
+                    conf = conn.execute("SELECT * FROM configuracion WHERE id = 1").fetchone()
+                    sig = proxima(conf)
+                    if sig and sig <= datetime.now(TZ):
+                        print(f"Ejecución general programada: {encolar_general(conn)} encolados", flush=True)
                 en_curso = {f for f in en_curso if not f.done()}
                 eid = tomar(conn, args.tipo) if len(en_curso) < paralelos else None
                 if eid:

@@ -38,10 +38,9 @@ services:
   worker:
     build: .
     restart: unless-stopped
-    command: ["python", "-m", "recolectores.worker", "--tipo", "http"]
+    command: ["python", "-m", "recolectores.worker", "--tipo", "http", "--programador"]
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-caso}:${POSTGRES_PASSWORD:-caso}@db:5432/${POSTGRES_DB:-caso}
-      INTERVALO_GENERAL_MIN: ${INTERVALO_GENERAL_MIN:-0}
       MAX_PRODUCTOS: ${MAX_PRODUCTOS:-400}
     depends_on:
       db:
