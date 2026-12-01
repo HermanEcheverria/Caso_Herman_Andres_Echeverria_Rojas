@@ -1,4 +1,4 @@
-﻿-- Los ocho enlaces obligatorios del enunciado (un recolector por enlace)
+-- Los ocho enlaces obligatorios del enunciado (un recolector por enlace)
 INSERT INTO recolector (clave, nombre, url, alcance, sector, tipo, es_categoria, nota) VALUES
  ('novex',            'Novex',                             'https://www.novex.com.gt',
   'Catálogo de ferretería', 'Ferretería', 'http', false,
