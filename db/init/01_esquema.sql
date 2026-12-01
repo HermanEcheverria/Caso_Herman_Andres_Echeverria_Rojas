@@ -104,6 +104,7 @@ CREATE TABLE configuracion (
     hora_inicio     TIME         NOT NULL DEFAULT '02:00',
     paralelos       INTEGER      NOT NULL DEFAULT 4 CHECK (paralelos BETWEEN 1 AND 8),
     ultima_general  TIMESTAMPTZ,
+    worker_navegador_visto TIMESTAMPTZ,              -- latido del worker de navegador
     actualizado_en  TIMESTAMPTZ  NOT NULL DEFAULT now()
 );
 -- ultima_general = now(): una instalación nueva no dispara la ejecución general de inmediato

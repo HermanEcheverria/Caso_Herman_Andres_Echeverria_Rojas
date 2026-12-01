@@ -90,7 +90,7 @@ def main():
                     c2.execute("UPDATE escaneo SET estado='ERROR', fin=now(), error=%s WHERE id=%s",
                                (f"Fallo del worker: {e}", eid))
 
-        en_curso, revisar_prog = set(), 0.0
+        en_curso, revisar_prog, latido = set(), 0.0, 0.0
         with ThreadPoolExecutor(max_workers=paralelos) as pool:
             while True:
                 if args.programador and time.time() >= revisar_prog:
@@ -99,6 +99,9 @@ def main():
                     sig = proxima(conf)
                     if sig and sig <= datetime.now(TZ):
                         print(f"Ejecución general programada: {encolar_general(conn)} encolados", flush=True)
+                if args.tipo in ("navegador", "todos") and time.time() >= latido:
+                    latido = time.time() + 10  # el portal sabe que hay un worker de navegador activo
+                    conn.execute("UPDATE configuracion SET worker_navegador_visto = now() WHERE id = 1")
                 en_curso = {f for f in en_curso if not f.done()}
                 eid = tomar(conn, args.tipo) if len(en_curso) < paralelos else None
                 if eid:

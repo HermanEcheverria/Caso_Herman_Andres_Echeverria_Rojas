@@ -33,10 +33,13 @@ def _contexto_global(request):
     """Disponible en todas las plantillas: próxima ejecución general programada."""
     from recolectores.programacion import proxima
     try:
-        sig = proxima(db.consultar("SELECT * FROM configuracion WHERE id = 1")[0])
+        conf = db.consultar("""SELECT *, COALESCE(worker_navegador_visto > now() - interval '45 seconds', false)
+                                      AS worker_nav_activo FROM configuracion WHERE id = 1""")[0]
+        sig = proxima(conf)
     except Exception:
-        sig = None
-    return {"proximo_escaneo": sig.strftime("%Y-%m-%d %H:%M") if sig else None}
+        conf, sig = {}, None
+    return {"proximo_escaneo": sig.strftime("%Y-%m-%d %H:%M") if sig else None,
+            "worker_nav_activo": bool(conf.get("worker_nav_activo"))}
 
 
 templates = Jinja2Templates(directory=BASE / "templates", context_processors=[_contexto_global])

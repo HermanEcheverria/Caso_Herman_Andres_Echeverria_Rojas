@@ -34,7 +34,7 @@
               <button class="switch {{ 'on' if r.habilitado }}" title="{{ 'Deshabilitar' if r.habilitado else 'Habilitar' }}" aria-label="{{ 'Deshabilitar' if r.habilitado else 'Habilitar' }} {{ r.nombre }}"></button></form></td>
         <td>{% if r.estado %}<a href="/escaneos/{{ r.ultimo_escaneo }}"><span class="estado {{ r.estado }}">{{ r.estado }}</span></a>
             <span class="nota">{{ r.productos }} prod.</span>
-            {% if r.estado == 'PENDIENTE' and r.tipo == 'navegador' %}<br><span class="nota">en cola: requiere el worker de navegador (README §6)</span>{% endif %}
+            {% if r.estado == 'PENDIENTE' and r.tipo == 'navegador' and not worker_nav_activo %}<br><span class="nota">en cola: requiere el worker de navegador (README §6)</span>{% endif %}
             {% else %}<span class="nota">—</span>{% endif %}</td>
         <td class="nota" style="max-width:340px">{{ r.nota or '' }}</td>
         <td><form class="en-linea" method="post" action="/recolectores/{{ r.id }}/escanear">
