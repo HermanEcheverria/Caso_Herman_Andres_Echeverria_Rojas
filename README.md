@@ -185,6 +185,8 @@ python -m recolectores.worker --tipo todos --programador   # recolectores
 ## 11. Entrega
 
 - Repositorio: https://github.com/HermanEcheverria/Caso_Herman_Andres_Echeverria_Rojas (privado, colaborador `tono88`)
-- ZIP de la última versión: `.\empaquetar.ps1` genera `Caso_Herman_Andres_Echeverria_Rojas_<fecha>.zip`
-  con `git archive` del mismo commit publicado en GitHub. El identificador del commit evaluado se indica en
-  [ENTREGA.md](ENTREGA.md).
+- Evidencia de ejecución por enlace y por tienda: [docs/evidencia_escaneos.md](docs/evidencia_escaneos.md)
+  (se regenera con `python scripts/evidencia.py`)
+- ZIP de la última versión: `.\empaquetar.ps1` verifica que el commit local sea el mismo publicado en GitHub
+  y genera `Caso_Herman_Andres_Echeverria_Rojas_<commit>.zip` con `git archive` de ese commit; imprime el
+  identificador completo del commit evaluado. Ese commit lleva además la etiqueta `entrega-final`.
