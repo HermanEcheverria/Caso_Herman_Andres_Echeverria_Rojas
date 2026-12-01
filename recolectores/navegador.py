@@ -17,25 +17,47 @@ ESPERA_VERIFICACION = int(os.getenv("ESPERA_VERIFICACION_S", "180"))
 TITULOS_RETO = ("un momento", "just a moment", "verif", "attention required", "access denied")
 
 
+CDP = os.getenv("CHROME_CDP", "http://127.0.0.1:9222")
+
+
+def _cdp_disponible() -> bool:
+    import urllib.request
+    try:
+        urllib.request.urlopen(CDP + "/json/version", timeout=2)
+        return True
+    except Exception:
+        return False
+
+
 @contextmanager
 def navegador():
+    """Si hay un Chrome abierto con --remote-debugging-port (sesión verificada por el
+    operador, ver README), se conecta a él; si no, abre Chrome con el perfil persistente."""
     from playwright.sync_api import sync_playwright  # solo se importa en el worker local
 
     with sync_playwright() as p:
-        ctx = p.chromium.launch_persistent_context(
-            str(PERFIL), channel=os.getenv("CANAL_NAVEGADOR", "chrome"), headless=False,
-            viewport={"width": 1280, "height": 900}, locale="es-GT")
-        try:
-            yield ctx
-        finally:
-            ctx.close()
+        if _cdp_disponible():
+            b = p.chromium.connect_over_cdp(CDP)
+            ctx = b.contexts[0]
+            try:
+                yield ctx
+            finally:
+                b.close()  # solo desconecta; la ventana del operador sigue abierta
+        else:
+            ctx = p.chromium.launch_persistent_context(
+                str(PERFIL), channel=os.getenv("CANAL_NAVEGADOR", "chrome"), headless=False,
+                viewport={"width": 1280, "height": 900}, locale="es-GT")
+            try:
+                yield ctx
+            finally:
+                ctx.close()
 
 
 class Pagina:
-    """Página que guarda las respuestas JSON que el propio sitio descarga."""
+    """Pestaña nueva que guarda las respuestas JSON que el propio sitio descarga."""
 
     def __init__(self, ctx):
-        self.page = ctx.pages[0] if ctx.pages else ctx.new_page()
+        self.page = ctx.new_page()
         self.json = []
         self.page.on("response", self._captura)
 
