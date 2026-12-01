@@ -9,3 +9,4 @@ salidas/*
 .vscode/
 .idea/
 certs/*.crt
+.perfil_navegador/
