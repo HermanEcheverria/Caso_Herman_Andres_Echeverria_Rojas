@@ -21,6 +21,9 @@ from .navegador import Pagina, navegador
 
 BASE = "https://www.pedidosya.com.gt"
 MAX_TIENDAS = int(os.getenv("PYA_MAX_TIENDAS", "20"))
+MAX_PRODUCTOS = int(os.getenv("MAX_PRODUCTOS", "400"))
+PAGINAR = os.getenv("PYA_PAGINAR", "0") == "1"          # páginas 2+ de cada categoría
+PAUSA_PAGINA = float(os.getenv("PYA_PAUSA_PAGINA", "3"))
 RUIDO = re.compile(r"^(recibes en|env[ií]o|gratis|\d+(\.\d+)?|\d+\s*min|nuevo|promo.*|cerrado.*|abre.*)$", re.I)
 
 
@@ -95,16 +98,91 @@ class _PedidosYa(Recolector):
             pag.page.close()
 
 
+    def _escanear_tienda(self, ctx, url, nombre=None) -> ResultadoTienda:
+        """Catálogo completo de una tienda.
+
+        La página de la tienda pide al propio sitio /groceries/web/v1/vendors/{id}/categories
+        y /products?categoryId=..&limit=20&page=0 (solo la primera página de cada categoría).
+        Con la sesión del navegador se piden las páginas siguientes de cada categoría
+        (las mismas consultas que hace «Ver todos»), con pausas, hasta lastPage.
+        Si la tienda no usa ese catálogo (p. ej. restaurantes), se leen las tarjetas visibles.
+        """
+        pag = Pagina(ctx)
+        try:
+            pag.abrir(url, espera=7)
+            titulo = pag.page.title() or ""
+            nombre = nombre or titulo.split(" a Domicilio")[0].strip() or "Tienda PedidosYa"
+            bloqueo = _bloqueada(pag)
+            if bloqueo:
+                return ResultadoTienda(tienda=nombre, url=url, error=bloqueo)
+            vendor = next((m.group(1) for u, _ in pag.json
+                           if (m := re.search(r"/groceries/web/v1/vendors/(\d+)/categories", u))), None)
+            if not vendor:
+                pag.desplazar(veces=6, pausa=1)
+                ofertas = productos_de_tienda(pag.page.content(), url)
+                return ResultadoTienda(tienda=nombre, url=url, ofertas=ofertas,
+                                       error=None if ofertas else "Sin productos visibles")
+            cats = next(d for u, d in pag.json if u.endswith(f"/vendors/{vendor}/categories"))
+            return ResultadoTienda(tienda=nombre, url=url, ofertas=self._catalogo(pag, vendor, cats, url))
+        finally:
+            pag.page.close()
+
+    def _catalogo(self, pag, vendor, cats, url) -> list[Oferta]:
+        """1) Lee las respuestas /products?categoryId=..&page=0 que la página ya descargó
+        (primeros 20 productos de cada categoría, sin consultas extra).
+        2) Solo si PYA_PAGINAR=1, pide las páginas siguientes con pausas largas: más volumen
+        activa el control anti-robots de PedidosYa, por eso viene desactivado."""
+        pag.desplazar(veces=10, pausa=1.2)  # la página carga categorías al desplazarse
+        vistos, ofertas, pendientes = set(), [], []
+
+        def agregar(cuerpo):
+            for it in cuerpo.get("items", []):
+                pr = it.get("pricing") or {}
+                precio = precio_float(pr.get("price"))
+                if not precio or it.get("id") in vistos or it.get("active") is False:
+                    continue
+                vistos.add(it.get("id"))
+                antes = precio_float(pr.get("beforePrice"))
+                ofertas.append(Oferta(
+                    nombre=(it.get("name") or "").strip(), precio=precio,
+                    precio_regular=antes if antes and antes > precio else None,
+                    url=f"{url}?producto={it.get('id')}", marca=it.get("defaultBrandName"),
+                    variante=(f"GTIN {it['gtin']}" if it.get("gtin") else None)))
+
+        for u, cuerpo in list(pag.json):
+            m = re.search(rf"/vendors/{vendor}/products\?categoryId=([^&]+)", u)
+            if m and isinstance(cuerpo, dict):
+                agregar(cuerpo)
+                if not cuerpo.get("lastPage", True):
+                    pendientes.append(m.group(1))
+        if PAGINAR:
+            for cid in dict.fromkeys(pendientes):
+                for n in range(1, 50):
+                    if len(ofertas) >= MAX_PRODUCTOS:
+                        return ofertas
+                    time.sleep(PAUSA_PAGINA)
+                    r = pag.page.evaluate(JS_GET, f"/groceries/web/v1/vendors/{vendor}/products"
+                                                  f"?categoryId={cid}&limit=20&page={n}")
+                    if not r or r.get("status") != 200 or not r.get("body"):
+                        break
+                    agregar(r["body"])
+                    if r["body"].get("lastPage", True):
+                        break
+        return ofertas
+
+
+# Consulta del mismo origen, con la sesión del navegador (igual que el front al pedir más productos)
+JS_GET = """async (u) => {
+  const r = await fetch(u, {credentials: 'same-origin', headers: {'accept': 'application/json'}});
+  let body = null; try { body = await r.json(); } catch (e) {}
+  return {status: r.status, body};
+}"""
+
+
 class PedidosYaTienda(_PedidosYa):
     def recolectar(self):
         with navegador() as ctx:
-            html, bloqueo = self._leer(ctx, self.url)
-        soup = BeautifulSoup(html, "lxml")
-        titulo = soup.title.get_text(strip=True) if soup.title else ""
-        nombre = titulo.split(" a Domicilio")[0].strip() or "Tienda PedidosYa"
-        ofertas = [] if bloqueo else productos_de_tienda(html, self.url)
-        error = bloqueo or (None if ofertas else "La página no mostró productos")
-        return [ResultadoTienda(tienda=nombre, url=self.url, ofertas=ofertas, error=error)]
+            return [self._escanear_tienda(ctx, self.url)]
 
 
 class PedidosYaCategoria(_PedidosYa):
@@ -120,11 +198,9 @@ class PedidosYaCategoria(_PedidosYa):
             print(f"Categoría con {len(tiendas)} tiendas; se escanean {min(len(tiendas), MAX_TIENDAS)}", flush=True)
             for nombre, url in tiendas[:MAX_TIENDAS]:
                 try:
-                    html_t, bloqueo_t = self._leer(ctx, url)
-                    ofertas = [] if bloqueo_t else productos_de_tienda(html_t, url)
-                    resultados.append(ResultadoTienda(
-                        tienda=nombre, url=url, ofertas=ofertas,
-                        error=bloqueo_t or (None if ofertas else "Sin productos visibles")))
+                    res = self._escanear_tienda(ctx, url, nombre)
+                    print(f"  {nombre}: {len(res.ofertas)} productos{' · ' + res.error if res.error else ''}", flush=True)
+                    resultados.append(res)
                 except Exception as e:  # una tienda que falla no detiene la categoría
                     resultados.append(ResultadoTienda(tienda=nombre, url=url, error=f"{type(e).__name__}: {e}"))
                 time.sleep(2)
