@@ -6,6 +6,21 @@ Uso:  python scripts/generar_er.py
 from comun import RAIZ  # primero: agrega la raíz del repo al path
 from app import db  # noqa: E402
 
+DESCRIPCION = {
+    "recolector": ("Una fuente de escaneo por enlace del enunciado; habilitado y sector",
+                   "PK id · UNIQUE clave · CHECK tipo"),
+    "tienda": ("Comercio donde se capturó el precio (varias por categoría de PedidosYa)",
+               "PK id · FK recolector_id · UNIQUE (recolector_id, nombre)"),
+    "escaneo": ("Cada ejecución: origen, estado, inicio, fin, productos y error",
+                "PK id · FK recolector_id · CHECK estado/origen"),
+    "escaneo_tienda": ("Resultado por tienda dentro de un escaneo", "PK id · FK escaneo_id, tienda_id · UNIQUE (escaneo_id, tienda_id)"),
+    "escaneo_evento": ("Bitácora con fecha y hora de cada escaneo", "PK id · FK escaneo_id (ON DELETE CASCADE)"),
+    "producto": ("Producto normalizado que agrupa presentaciones equivalentes", "PK id · UNIQUE clave_comparacion · índice trigram en nombre"),
+    "oferta": ("Precio capturado: nombre, tienda, precio, moneda, fecha y hora, URL de origen",
+               "PK id · FK escaneo_id, tienda_id, producto_id · CHECK precio >= 0"),
+    "configuracion": ("Programación de la ejecución general (fila única)", "PK id = 1 · CHECK rangos"),
+}
+
 ABREV = {
     "character varying": "varchar", "timestamp without time zone": "timestamp",
     "timestamp with time zone": "timestamptz", "double precision": "double",
@@ -43,6 +58,10 @@ def main():
         "# Esquema de la base de datos",
         "",
         "> Generado automáticamente con `python scripts/generar_er.py` a partir de PostgreSQL.",
+        "",
+        "| Tabla | Propósito | Claves y restricciones |",
+        "|---|---|---|",
+        *[f"| `{t}` | {d} | {k} |" for t, (d, k) in DESCRIPCION.items() if t in tablas],
         "",
         "```mermaid",
         *er,
