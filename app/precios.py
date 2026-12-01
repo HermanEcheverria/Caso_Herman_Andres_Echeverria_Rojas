@@ -127,7 +127,7 @@ def router(templates) -> APIRouter:
                ORDER BY e.solicitado_en DESC LIMIT 10""")
         totales = db.consultar(
             """SELECT (SELECT COUNT(*) FROM oferta) ofertas, (SELECT COUNT(*) FROM producto) productos,
-                      (SELECT COUNT(*) FROM tienda) tiendas,
+                      (SELECT COUNT(DISTINCT lower(COALESCE(url, nombre))) FROM tienda) tiendas,
                       (SELECT COUNT(*) FROM recolector WHERE habilitado) activos,
                       (SELECT COUNT(*) FROM recolector) recolectores""")[0]
         return templates.TemplateResponse(request, "resumen.html", {

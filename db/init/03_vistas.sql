@@ -1,6 +1,8 @@
--- Última oferta de cada producto en cada tienda
+-- Última oferta de cada producto en cada tienda física.
+-- Una tienda puede llegar por dos recolectores (p. ej. Super 24 por su enlace directo y dentro
+-- de la categoría Supermercados): se identifica por su URL para no compararla consigo misma.
 CREATE VIEW v_ultima_oferta AS
-SELECT DISTINCT ON (o.producto_id, o.tienda_id)
+SELECT DISTINCT ON (o.producto_id, lower(COALESCE(t.url, t.nombre)))
        o.producto_id, o.tienda_id, t.nombre AS tienda, r.nombre AS fuente,
        p.nombre AS producto, p.marca, p.tamano, p.unidad, p.variante,
        o.nombre_original, o.precio, o.precio_regular, o.moneda,
@@ -10,7 +12,7 @@ FROM oferta o
 JOIN producto p   ON p.id = o.producto_id
 JOIN tienda t     ON t.id = o.tienda_id
 JOIN recolector r ON r.id = t.recolector_id
-ORDER BY o.producto_id, o.tienda_id, o.capturado_en DESC;
+ORDER BY o.producto_id, lower(COALESCE(t.url, t.nombre)), o.capturado_en DESC;
 
 -- Productos equivalentes presentes en 2 o más tiendas (comparativo)
 CREATE VIEW v_comparativo AS

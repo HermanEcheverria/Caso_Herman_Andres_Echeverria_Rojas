@@ -20,7 +20,7 @@ def main():
                                   ORDER BY (e.estado IN ('OK','PARCIAL')) DESC, e.fin DESC NULLS LAST LIMIT 1) e ON true
                ORDER BY r.id""").fetchall()
         totales = conn.execute(
-            """SELECT (SELECT COUNT(*) FROM oferta) ofertas, (SELECT COUNT(*) FROM tienda) tiendas,
+            """SELECT (SELECT COUNT(*) FROM oferta) ofertas, (SELECT COUNT(DISTINCT lower(COALESCE(url, nombre))) FROM tienda) tiendas,
                       (SELECT COUNT(*) FROM producto) productos, (SELECT COUNT(*) FROM v_comparativo) comparables""").fetchone()
         md = ["# Evidencia de ejecución por enlace y por tienda", "",
               f"> Generado con `python scripts/evidencia.py` el {datetime.now():%Y-%m-%d %H:%M} desde PostgreSQL.",
