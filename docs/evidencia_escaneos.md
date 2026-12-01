@@ -1,19 +1,19 @@
 # Evidencia de ejecución por enlace y por tienda
 
-> Generado con `python scripts/evidencia.py` el 2026-12-01 10:24 desde PostgreSQL.
+> Generado con `python scripts/evidencia.py` el 2026-12-01 11:11 desde PostgreSQL.
 
-**Totales:** 8646 precios capturados · 32 tiendas · 4986 productos normalizados · 446 productos comparables en 2+ tiendas.
+**Totales:** 12813 precios capturados · 32 tiendas · 4990 productos normalizados · 446 productos comparables en 2+ tiendas.
 
 | # | Enlace | Alcance | Escaneo | Estado | Inicio | Fin | Productos | Tiendas |
 |---|---|---|---|---|---|---|---|---|
-| 1 | [Novex](https://www.novex.com.gt) | Catálogo de ferretería | #17 | OK | 2026-12-01 09:36:08 | 2026-12-01 09:38:42 | 339 | 1 |
+| 1 | [Novex](https://www.novex.com.gt) | Catálogo de ferretería | #34 | OK | 2026-12-01 10:42:16 | 2026-12-01 10:44:59 | 339 | 1 |
 | 2 | [PedidosYa Supermercados](https://www.pedidosya.com.gt/restaurantes?bt=GROCERIES&origin=home&lat=14.64072&lng=-90.51327&areaId=40581&areaName=Zona%25201) | Categoría con varias tiendas | #23 | OK | 2026-12-01 10:07:33 | 2026-12-01 10:11:59 | 2299 | 19 |
-| 3 | [PedidosYa Mi Super Fresh Naranjo](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/mi-super-fresh-naranjo-eb9c30ad-0255-436e-9a87-bef0f0f8c33f-menu) | Tienda específica | #21 | OK | 2026-12-01 10:04:42 | 2026-12-01 10:05:01 | 262 | 1 |
-| 4 | [PedidosYa Super 24 Plaza Flamingo](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/super-24-plaza-flamingo-menu) | Tienda específica | #20 | OK | 2026-12-01 09:59:48 | 2026-12-01 10:04:06 | 166 | 1 |
-| 5 | [PedidosYa Farmacias](https://www.pedidosya.com.gt/restaurantes?bt=PHARMACY&origin=home&lat=14.64072&lng=-90.51327&areaId=40581&areaName=Zona%25201) | Categoría con varias tiendas | #22 | OK | 2026-12-01 10:05:01 | 2026-12-01 10:07:32 | 1276 | 9 |
-| 6 | [Farmacias Batres](https://farmaciasbatres.com/) | Catálogo de farmacia | #24 | OK | 2026-12-01 10:23:01 | 2026-12-01 10:23:36 | 400 | 1 |
-| 7 | [Farmacosto](https://farmacosto.com/grupos/descdeportivo) | Grupo de descuentos deportivos | #19 | OK | 2026-12-01 09:42:12 | 2026-12-01 09:42:46 | 44 | 1 |
-| 8 | [GNC Guatemala](https://gnc.com.gt/) | Catálogo de suplementos | #14 | OK | 2026-12-01 09:42:48 | 2026-12-01 09:43:02 | 573 | 1 |
+| 3 | [PedidosYa Mi Super Fresh Naranjo](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/mi-super-fresh-naranjo-eb9c30ad-0255-436e-9a87-bef0f0f8c33f-menu) | Tienda específica | #36 | OK | 2026-12-01 10:45:44 | 2026-12-01 10:46:59 | 262 | 1 |
+| 4 | [PedidosYa Super 24 Plaza Flamingo](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/super-24-plaza-flamingo-menu) | Tienda específica | #45 | OK | 2026-12-01 11:10:06 | 2026-12-01 11:10:26 | 166 | 1 |
+| 5 | [PedidosYa Farmacias](https://www.pedidosya.com.gt/restaurantes?bt=PHARMACY&origin=home&lat=14.64072&lng=-90.51327&areaId=40581&areaName=Zona%25201) | Categoría con varias tiendas | #38 | OK | 2026-12-01 10:47:18 | 2026-12-01 10:49:51 | 1276 | 9 |
+| 6 | [Farmacias Batres](https://farmaciasbatres.com/) | Catálogo de farmacia | #39 | OK | 2026-12-01 10:42:16 | 2026-12-01 10:42:52 | 400 | 1 |
+| 7 | [Farmacosto](https://farmacosto.com/grupos/descdeportivo) | Grupo de descuentos deportivos | #43 | OK | 2026-12-01 11:09:38 | 2026-12-01 11:09:47 | 44 | 1 |
+| 8 | [GNC Guatemala](https://gnc.com.gt/) | Catálogo de suplementos | #44 | OK | 2026-12-01 11:09:48 | 2026-12-01 11:10:06 | 573 | 1 |
 
 ## 1. Novex
 
@@ -25,11 +25,11 @@ Muestra de precios guardados:
 
 | Tienda | Producto | Precio | Moneda | Capturado | URL de origen |
 |---|---|---|---|---|---|
-| Novex | Corona micro led interior y exterior 80 x 8 x 80 cm | 197.00 | GTQ | 2026-12-01 09:38:42 | [ver](https://www.novex.com.gt/producto/472387/Corona-micro-led-interior-y-exterior-80-x-8-x-80-cm.html) |
-| Novex | Corona navideña verde nevada interior 50 x 8 cm | 92.00 | GTQ | 2026-12-01 09:38:42 | [ver](https://www.novex.com.gt/producto/472388/Corona-navideña-verde-nevada-interior-50-x-8-cm.html) |
-| Novex | Placa doble intemperie | 42.00 | GTQ | 2026-12-01 09:38:42 | [ver](https://www.novex.com.gt/producto/11973/Placa-doble-intemperie.html) |
-| Novex | Placa doble para intemperie eagle 1962 | 23.00 | GTQ | 2026-12-01 09:38:42 | [ver](https://www.novex.com.gt/producto/153358/Placa-doble-para-intemperie-eagle-1962.html) |
-| Novex | Placa para intemperie metalica decor eagle 1966 | 45.00 | GTQ | 2026-12-01 09:38:42 | [ver](https://www.novex.com.gt/producto/153489/Placa-para-intemperie-metalica-decor-eagle-1966.html) |
+| Novex | Corona micro led interior y exterior 80 x 8 x 80 cm | 197.00 | GTQ | 2026-12-01 10:44:59 | [ver](https://www.novex.com.gt/producto/472387/Corona-micro-led-interior-y-exterior-80-x-8-x-80-cm.html) |
+| Novex | Corona navideña verde nevada interior 50 x 8 cm | 92.00 | GTQ | 2026-12-01 10:44:59 | [ver](https://www.novex.com.gt/producto/472388/Corona-navideña-verde-nevada-interior-50-x-8-cm.html) |
+| Novex | Placa doble intemperie | 42.00 | GTQ | 2026-12-01 10:44:59 | [ver](https://www.novex.com.gt/producto/11973/Placa-doble-intemperie.html) |
+| Novex | Placa doble para intemperie eagle 1962 | 23.00 | GTQ | 2026-12-01 10:44:59 | [ver](https://www.novex.com.gt/producto/153358/Placa-doble-para-intemperie-eagle-1962.html) |
+| Novex | Placa para intemperie metalica decor eagle 1966 | 45.00 | GTQ | 2026-12-01 10:44:59 | [ver](https://www.novex.com.gt/producto/153489/Placa-para-intemperie-metalica-decor-eagle-1966.html) |
 
 ## 2. PedidosYa Supermercados
 
@@ -75,11 +75,11 @@ Muestra de precios guardados:
 
 | Tienda | Producto | Precio | Moneda | Capturado | URL de origen |
 |---|---|---|---|---|---|
-| Mi Super Fresh Naranjo | Snack Lay's Max Onduladas Queso 80 g | 14.50 | GTQ | 2026-12-01 10:05:00 | [ver](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/mi-super-fresh-naranjo-eb9c30ad-0255-436e-9a87-bef0f0f8c33f-menu?producto=111525610) |
-| Mi Super Fresh Naranjo | Nachos Los Cebollines Original 430 g | 32.45 | GTQ | 2026-12-01 10:05:00 | [ver](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/mi-super-fresh-naranjo-eb9c30ad-0255-436e-9a87-bef0f0f8c33f-menu?producto=111523739) |
-| Mi Super Fresh Naranjo | Boquita Tortrix Barbacoa 17g Tira 12 Unidades | 12.55 | GTQ | 2026-12-01 10:05:00 | [ver](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/mi-super-fresh-naranjo-eb9c30ad-0255-436e-9a87-bef0f0f8c33f-menu?producto=115014215) |
-| Mi Super Fresh Naranjo | Snack Fiesta Snax De Todito 105 g | 15.95 | GTQ | 2026-12-01 10:05:00 | [ver](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/mi-super-fresh-naranjo-eb9c30ad-0255-436e-9a87-bef0f0f8c33f-menu?producto=111526333) |
-| Mi Super Fresh Naranjo | Nachos Diana Familiar 170 g | 9.50 | GTQ | 2026-12-01 10:05:00 | [ver](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/mi-super-fresh-naranjo-eb9c30ad-0255-436e-9a87-bef0f0f8c33f-menu?producto=111797153) |
+| Mi Super Fresh Naranjo | Leche Dos Pinos Deslactosada Semidescremada 1 L | 20.70 | GTQ | 2026-12-01 10:46:59 | [ver](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/mi-super-fresh-naranjo-eb9c30ad-0255-436e-9a87-bef0f0f8c33f-menu?producto=111820164) |
+| Mi Super Fresh Naranjo | Huevos Blancos Granjazul Extra Grandes 15 Unidades | 27.95 | GTQ | 2026-12-01 10:46:59 | [ver](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/mi-super-fresh-naranjo-eb9c30ad-0255-436e-9a87-bef0f0f8c33f-menu?producto=111521179) |
+| Mi Super Fresh Naranjo | Queso Panela Parma 200 g | 23.50 | GTQ | 2026-12-01 10:46:59 | [ver](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/mi-super-fresh-naranjo-eb9c30ad-0255-436e-9a87-bef0f0f8c33f-menu?producto=111824694) |
+| Mi Super Fresh Naranjo | Leche Coronado Deslactosada 2% Grasa 946 ml | 17.30 | GTQ | 2026-12-01 10:46:59 | [ver](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/mi-super-fresh-naranjo-eb9c30ad-0255-436e-9a87-bef0f0f8c33f-menu?producto=111798232) |
+| Mi Super Fresh Naranjo | Queso Mozzarella San Julian Rebanados 200 g | 25.00 | GTQ | 2026-12-01 10:46:59 | [ver](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/mi-super-fresh-naranjo-eb9c30ad-0255-436e-9a87-bef0f0f8c33f-menu?producto=111825549) |
 
 ## 4. PedidosYa Super 24 Plaza Flamingo
 
@@ -91,11 +91,11 @@ Muestra de precios guardados:
 
 | Tienda | Producto | Precio | Moneda | Capturado | URL de origen |
 |---|---|---|---|---|---|
-| Super 24 Plaza Flamingo | Pila Alcalina Rayovac Aa Blister 4 Unidades | 42.50 | GTQ | 2026-12-01 10:04:06 | [ver](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/super-24-plaza-flamingo-menu?producto=165378342) |
-| Super 24 Plaza Flamingo | Snack Dorito Nacho Atrevido 140 g | 20.00 | GTQ | 2026-12-01 10:04:06 | [ver](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/super-24-plaza-flamingo-menu?producto=205225559) |
-| Super 24 Plaza Flamingo | Snack Señorial Chicharrón Barbacoa 55 g | 10.00 | GTQ | 2026-12-01 10:04:06 | [ver](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/super-24-plaza-flamingo-menu?producto=165365291) |
-| Super 24 Plaza Flamingo | Snack Nau Maní Japonés 130 g | 12.50 | GTQ | 2026-12-01 10:04:06 | [ver](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/super-24-plaza-flamingo-menu?producto=96763640) |
-| Super 24 Plaza Flamingo | Bolsa De Hielo Iceberg Hecho Con Agua Pura Salvavidas 5 lb | 21.00 | GTQ | 2026-12-01 10:04:06 | [ver](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/super-24-plaza-flamingo-menu?producto=165365551) |
+| Super 24 Plaza Flamingo | Snack Dorito Nacho Atrevido 140 g | 20.00 | GTQ | 2026-12-01 11:10:26 | [ver](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/super-24-plaza-flamingo-menu?producto=205225559) |
+| Super 24 Plaza Flamingo | Snack Señorial Chicharrón Barbacoa 55 g | 10.00 | GTQ | 2026-12-01 11:10:26 | [ver](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/super-24-plaza-flamingo-menu?producto=165365291) |
+| Super 24 Plaza Flamingo | Snack Nau Maní Japonés 130 g | 12.50 | GTQ | 2026-12-01 11:10:26 | [ver](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/super-24-plaza-flamingo-menu?producto=96763640) |
+| Super 24 Plaza Flamingo | Combo Pilas Alcalinas Maxell AA 4 unidades | 35.00 | GTQ | 2026-12-01 11:10:26 | [ver](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/super-24-plaza-flamingo-menu?producto=1079821669) |
+| Super 24 Plaza Flamingo | Pila Alcalina Rayovac Aa Blister 4 Unidades | 42.50 | GTQ | 2026-12-01 11:10:26 | [ver](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/super-24-plaza-flamingo-menu?producto=165378342) |
 
 ## 5. PedidosYa Farmacias
 
@@ -115,11 +115,11 @@ Muestra de precios guardados:
 
 | Tienda | Producto | Precio | Moneda | Capturado | URL de origen |
 |---|---|---|---|---|---|
-| Farmacosto Centro Historico Zona 1 | Vitamina C Cebión Naranja (500 mg) 12 Unidades | 24.74 | GTQ | 2026-12-01 10:07:31 | [ver](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/farmacosto-centro-historico-zona-1-a836bc3a-6589-4587-b106-6e4dce46d1c7-menu?producto=108629008) |
-| Farmacosto Centro Historico Zona 1 | Nervo Tiamin (25 mg) 1 Unidad | 1.17 | GTQ | 2026-12-01 10:07:31 | [ver](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/farmacosto-centro-historico-zona-1-a836bc3a-6589-4587-b106-6e4dce46d1c7-menu?producto=185710709) |
-| Farmacosto Centro Historico Zona 1 | Enterex Protical Vainilla 420 g | 345.37 | GTQ | 2026-12-01 10:07:31 | [ver](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/farmacosto-centro-historico-zona-1-a836bc3a-6589-4587-b106-6e4dce46d1c7-menu?producto=165163227) |
-| Farmacosto Centro Historico Zona 1 | Sumplemento Alimenticio Bebible Glucerna Sabor Vainilla 237 ml | 38.69 | GTQ | 2026-12-01 10:07:31 | [ver](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/farmacosto-centro-historico-zona-1-a836bc3a-6589-4587-b106-6e4dce46d1c7-menu?producto=151897553) |
-| Farmacosto Centro Historico Zona 1 | Suero Oral Para Diabéticos Levusol Piña 475 ml | 18.69 | GTQ | 2026-12-01 10:07:31 | [ver](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/farmacosto-centro-historico-zona-1-a836bc3a-6589-4587-b106-6e4dce46d1c7-menu?producto=108629002) |
+| Farmacosto Centro Historico Zona 1 | Vitamina C Cebión Naranja (500 mg) 12 Unidades | 24.74 | GTQ | 2026-12-01 10:49:50 | [ver](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/farmacosto-centro-historico-zona-1-a836bc3a-6589-4587-b106-6e4dce46d1c7-menu?producto=108629008) |
+| Farmacosto Centro Historico Zona 1 | Nervo Tiamin (25 mg) 1 Unidad | 1.17 | GTQ | 2026-12-01 10:49:50 | [ver](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/farmacosto-centro-historico-zona-1-a836bc3a-6589-4587-b106-6e4dce46d1c7-menu?producto=185710709) |
+| Farmacosto Centro Historico Zona 1 | Enterex Protical Vainilla 420 g | 345.37 | GTQ | 2026-12-01 10:49:50 | [ver](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/farmacosto-centro-historico-zona-1-a836bc3a-6589-4587-b106-6e4dce46d1c7-menu?producto=165163227) |
+| Farmacosto Centro Historico Zona 1 | Sumplemento Alimenticio Bebible Glucerna Sabor Vainilla 237 ml | 38.69 | GTQ | 2026-12-01 10:49:50 | [ver](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/farmacosto-centro-historico-zona-1-a836bc3a-6589-4587-b106-6e4dce46d1c7-menu?producto=151897553) |
+| Farmacosto Centro Historico Zona 1 | Suero Oral Para Diabéticos Levusol Piña 475 ml | 18.69 | GTQ | 2026-12-01 10:49:50 | [ver](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/farmacosto-centro-historico-zona-1-a836bc3a-6589-4587-b106-6e4dce46d1c7-menu?producto=108629002) |
 
 ## 6. Farmacias Batres
 
@@ -131,11 +131,11 @@ Muestra de precios guardados:
 
 | Tienda | Producto | Precio | Moneda | Capturado | URL de origen |
 |---|---|---|---|---|---|
-| Farmacias Batres | POP SOCKET RANITA | 20.00 | GTQ | 2026-12-01 10:23:36 | [ver](https://farmaciasbatres.com/detalle_producto/33572/pop-socket-ranita) |
-| Farmacias Batres | ALCANCIA PROMOCIONAL | 20.00 | GTQ | 2026-12-01 10:23:36 | [ver](https://farmaciasbatres.com/detalle_producto/35841/alcancia-promocional) |
-| Farmacias Batres | LLAVERO PROMOCIONAL | 20.00 | GTQ | 2026-12-01 10:23:36 | [ver](https://farmaciasbatres.com/detalle_producto/35842/llavero-promocional) |
-| Farmacias Batres | BICLAVUXIL 400-57 MG / 5 ML X 70 ML. | 114.95 | GTQ | 2026-12-01 10:23:36 | [ver](https://farmaciasbatres.com/detalle_producto/10063/biclavuxil-400-57-mg-5-ml-x-70-ml) |
-| Farmacias Batres | TRINOMOX COMPUESTO 250MGX90 ML | 74.50 | GTQ | 2026-12-01 10:23:36 | [ver](https://farmaciasbatres.com/detalle_producto/10039/trinomox-compuesto-250mgx90-ml) |
+| Farmacias Batres | POP SOCKET RANITA | 20.00 | GTQ | 2026-12-01 10:42:52 | [ver](https://farmaciasbatres.com/detalle_producto/33572/pop-socket-ranita) |
+| Farmacias Batres | ALCANCIA PROMOCIONAL | 20.00 | GTQ | 2026-12-01 10:42:52 | [ver](https://farmaciasbatres.com/detalle_producto/35841/alcancia-promocional) |
+| Farmacias Batres | LLAVERO PROMOCIONAL | 20.00 | GTQ | 2026-12-01 10:42:52 | [ver](https://farmaciasbatres.com/detalle_producto/35842/llavero-promocional) |
+| Farmacias Batres | BICLAVUXIL 400-57 MG / 5 ML X 70 ML. | 114.95 | GTQ | 2026-12-01 10:42:52 | [ver](https://farmaciasbatres.com/detalle_producto/10063/biclavuxil-400-57-mg-5-ml-x-70-ml) |
+| Farmacias Batres | TRINOMOX COMPUESTO 250MGX90 ML | 74.50 | GTQ | 2026-12-01 10:42:52 | [ver](https://farmaciasbatres.com/detalle_producto/10039/trinomox-compuesto-250mgx90-ml) |
 
 ## 7. Farmacosto
 
@@ -147,11 +147,11 @@ Muestra de precios guardados:
 
 | Tienda | Producto | Precio | Moneda | Capturado | URL de origen |
 |---|---|---|---|---|---|
-| Farmacosto | Exotik Barra Para Masaje X 40Ml | 45.00 | GTQ | 2026-12-01 09:42:46 | [ver](https://farmacosto.com/grupos/descdeportivo?page=2#8705-0007) |
-| Farmacosto | Exotik Crema Para Masaje X 40Ml | 39.00 | GTQ | 2026-12-01 09:42:46 | [ver](https://farmacosto.com/grupos/descdeportivo?page=2#8705-0006) |
-| Farmacosto | Exotik Spray Para Masaje X 40Ml | 35.00 | GTQ | 2026-12-01 09:42:46 | [ver](https://farmacosto.com/grupos/descdeportivo?page=2#8705-0005) |
-| Farmacosto | Hidratomic Chilecobanero X30 Sobres | 185.00 | GTQ | 2026-12-01 09:42:46 | [ver](https://farmacosto.com/grupos/descdeportivo?page=2#2127-0005) |
-| Farmacosto | Hidratomic Mix Berries X 30 Sobres | 185.50 | GTQ | 2026-12-01 09:42:46 | [ver](https://farmacosto.com/grupos/descdeportivo?page=2#2127-0009) |
+| Farmacosto | Amx Fit Cinta Kinesiologa Negra 5Cmx5M | 70.70 | GTQ | 2026-12-01 11:09:47 | [ver](https://farmacosto.com/grupos/descdeportivo?page=1#1223-1005) |
+| Farmacosto | Amx Fit Cinta Kinesiologa Negro 2.5Cmx5M | 68.68 | GTQ | 2026-12-01 11:09:47 | [ver](https://farmacosto.com/grupos/descdeportivo?page=1#1223-1004) |
+| Farmacosto | Amx Fit Cinta Kinesiologa Piel 10Cmx5M | 111.00 | GTQ | 2026-12-01 11:09:47 | [ver](https://farmacosto.com/grupos/descdeportivo?page=1#1223-1008) |
+| Farmacosto | Amx Fit Cinta Kinesiologa Roja 3.8Cmx5M | 80.80 | GTQ | 2026-12-01 11:09:47 | [ver](https://farmacosto.com/grupos/descdeportivo?page=1#1223-1006) |
+| Farmacosto | Amx Fit Cinta Kinesiologa Rosa 7.5Cmx5M | 90.90 | GTQ | 2026-12-01 11:09:47 | [ver](https://farmacosto.com/grupos/descdeportivo?page=1#1223-1007) |
 
 ## 8. GNC Guatemala
 
@@ -163,8 +163,8 @@ Muestra de precios guardados:
 
 | Tienda | Producto | Precio | Moneda | Capturado | URL de origen |
 |---|---|---|---|---|---|
-| GNC Guatemala | GNC Magnesium 500 mg - 120 Cápsulas | 279.95 | GTQ | 2026-12-01 09:43:01 | [ver](https://gnc.com.gt/products/gnc-magnesium-500mg?variant=32235953553483) |
-| GNC Guatemala | GNC Pastillero de 5 Días - Blanco | 15.95 | GTQ | 2026-12-01 09:43:01 | [ver](https://gnc.com.gt/products/gnc-pastillero-de-5-dias?variant=43039759302731) |
-| GNC Guatemala | Isopure Perfect Zero Carb Cremy Vanilla 1 lb - 1 Lbs | 359.95 | GTQ | 2026-12-01 09:43:01 | [ver](https://gnc.com.gt/products/isopure-perfect-zero-carb-cremy-vanilla-1-lb?variant=67558672597067) |
-| GNC Guatemala | Blender Bottle Prostak Nightshade 22 oz - Black | 197.95 | GTQ | 2026-12-01 09:43:01 | [ver](https://gnc.com.gt/products/blender-bottle-prostak-nightshade-22-oz?variant=67558724141131) |
-| GNC Guatemala | Exotik Aceite Esencial 12 ml - Citronela | 55.95 | GTQ | 2026-12-01 09:43:01 | [ver](https://gnc.com.gt/products/exotik-aceite-esencial-citronela-12-ml?variant=67559406567499) |
+| GNC Guatemala | GNC Magnesium 500 mg - 120 Cápsulas | 279.95 | GTQ | 2026-12-01 11:10:05 | [ver](https://gnc.com.gt/products/gnc-magnesium-500mg?variant=32235953553483) |
+| GNC Guatemala | GNC Pastillero de 5 Días - Blanco | 15.95 | GTQ | 2026-12-01 11:10:05 | [ver](https://gnc.com.gt/products/gnc-pastillero-de-5-dias?variant=43039759302731) |
+| GNC Guatemala | Isopure Perfect Zero Carb Cremy Vanilla 1 lb - 1 Lbs | 399.95 | GTQ | 2026-12-01 11:10:05 | [ver](https://gnc.com.gt/products/isopure-perfect-zero-carb-cremy-vanilla-1-lb?variant=67558672597067) |
+| GNC Guatemala | Blender Bottle Prostak Nightshade 22 oz - Black | 197.95 | GTQ | 2026-12-01 11:10:05 | [ver](https://gnc.com.gt/products/blender-bottle-prostak-nightshade-22-oz?variant=67558724141131) |
+| GNC Guatemala | Exotik Aceite Esencial 12 ml - Citronela | 55.95 | GTQ | 2026-12-01 11:10:05 | [ver](https://gnc.com.gt/products/exotik-aceite-esencial-citronela-12-ml?variant=67559406567499) |
