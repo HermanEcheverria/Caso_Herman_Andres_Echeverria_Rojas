@@ -11,6 +11,8 @@ CREATE TABLE recolector (
     nombre          VARCHAR(120) NOT NULL,
     url             TEXT         NOT NULL,             -- enlace obligatorio del enunciado
     alcance         VARCHAR(60)  NOT NULL,             -- catálogo, categoría, tienda específica...
+    sector          VARCHAR(40)  NOT NULL DEFAULT 'General', -- Supermercados, Farmacias, Ferretería...
+    nota            TEXT,                              -- observaciones (p. ej. control anti-robots)
     tipo            VARCHAR(12)  NOT NULL DEFAULT 'http'
                     CHECK (tipo IN ('http', 'navegador')),
     es_categoria    BOOLEAN      NOT NULL DEFAULT false, -- categoría con varias tiendas (PedidosYa)
@@ -83,3 +85,25 @@ CREATE TABLE oferta (
 );
 CREATE INDEX idx_oferta_producto ON oferta(producto_id, capturado_en DESC);
 CREATE INDEX idx_oferta_tienda   ON oferta(tienda_id);
+
+-- Bitácora de cada escaneo (eventos con fecha y hora)
+CREATE TABLE escaneo_evento (
+    id              BIGSERIAL PRIMARY KEY,
+    escaneo_id      INTEGER      NOT NULL REFERENCES escaneo(id) ON DELETE CASCADE,
+    momento         TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    nivel           VARCHAR(8)   NOT NULL DEFAULT 'INFO' CHECK (nivel IN ('INFO', 'OK', 'ERROR')),
+    mensaje         TEXT         NOT NULL
+);
+CREATE INDEX idx_evento_escaneo ON escaneo_evento(escaneo_id, momento);
+
+-- Programación de la ejecución general (una sola fila)
+CREATE TABLE configuracion (
+    id              SMALLINT     PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+    activa          BOOLEAN      NOT NULL DEFAULT true,
+    cada_horas      INTEGER      NOT NULL DEFAULT 24 CHECK (cada_horas BETWEEN 1 AND 168),
+    hora_inicio     TIME         NOT NULL DEFAULT '02:00',
+    paralelos       INTEGER      NOT NULL DEFAULT 4 CHECK (paralelos BETWEEN 1 AND 8),
+    ultima_general  TIMESTAMPTZ,
+    actualizado_en  TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+INSERT INTO configuracion DEFAULT VALUES;
