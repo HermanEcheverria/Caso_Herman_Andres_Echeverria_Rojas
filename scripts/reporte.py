@@ -1,8 +1,8 @@
 """Ejecuta una vista o consulta y la exporta a CSV / Excel.
 
 Uso:
-  python scripts/reporte.py --vista v_ventas_por_cliente
-  python scripts/reporte.py --vista v_ventas_por_cliente --salida salidas/ventas.xlsx
+  python scripts/reporte.py --vista v_comparativo
+  python scripts/reporte.py --vista v_comparativo --salida salidas/ventas.xlsx
   python scripts/reporte.py --sql "SELECT estado, COUNT(*) FROM pedido GROUP BY estado"
 """
 import argparse
