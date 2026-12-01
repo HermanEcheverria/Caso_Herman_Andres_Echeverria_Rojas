@@ -25,7 +25,7 @@
       <tr class="{{ '' if p.habilitado else 'apagado' }}">
         <td>Recolectar: <a href="/escaneos?recolector={{ p.id }}"><b>{{ p.nombre }}</b></a></td>
         <td class="nota">{{ p.alcance }}</td>
-        <td>{% if p.estado %}<a href="/escaneos/{{ p.ultimo_escaneo }}"><span class="estado {{ p.estado }}">{{ {'OK':'✅ listo','PARCIAL':'⚠️ parcial','ERROR':'❌ error','EN_CURSO':'⏳ en curso','PENDIENTE':'🕓 en cola'}.get(p.estado, p.estado) }}</span></a>{% else %}<span class="nota">sin ejecutar</span>{% endif %}</td>
+        <td>{% if p.estado %}<a href="/escaneos/{{ p.ultimo_escaneo }}"><span class="estado {{ p.estado }}">{{ {'OK':'✅ listo','PARCIAL':'⚠️ parcial','ERROR':'❌ error','EN_CURSO':'⏳ en curso','PENDIENTE':'🕓 en cola'}.get(p.estado, p.estado) }}</span></a>{% if p.estado == 'PENDIENTE' and p.tipo == 'navegador' %}<br><span class="nota">requiere el worker de navegador (README §6)</span>{% endif %}{% else %}<span class="nota">sin ejecutar</span>{% endif %}</td>
         <td class="num-col">{{ p.productos if p.productos is not none else '' }}</td>
         <td class="num-col">{{ p.tiendas }}</td>
         <td class="nota">{{ p.fin.strftime('%Y-%m-%d %H:%M') if p.fin else '' }}</td>
