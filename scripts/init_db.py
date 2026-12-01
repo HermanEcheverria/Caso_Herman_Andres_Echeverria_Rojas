@@ -31,6 +31,8 @@ def main():
                 if args.sin_datos:
                     continue
                 sql = gzip.decompress(f.read_bytes()).decode("utf-8-sig")
+                # pg_dump agrega meta-comandos de psql (\restrict, \unrestrict): no son SQL
+                sql = "\n".join(l for l in sql.splitlines() if not l.startswith("\\"))
             else:
                 sql = f.read_text(encoding="utf-8-sig")  # tolera BOM
             conn.execute(sql)
