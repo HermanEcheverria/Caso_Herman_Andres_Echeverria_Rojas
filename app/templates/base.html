@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ titulo }}</title>
+  <link rel="stylesheet" href="/static/estilo.css">
+</head>
+<body>
+  <header>
+    <a class="marca" href="/">{{ titulo }}</a>
+    <nav><a href="/docs">API</a></nav>
+  </header>
+  <div class="contenedor">
+    <aside>
+      <h3>Tablas</h3>
+      <ul>{% for t in tablas %}<li><a href="/t/{{ t }}">{{ t }}</a></li>{% endfor %}</ul>
+      {% if vistas %}
+      <h3>Reportes</h3>
+      <ul>{% for v in vistas %}<li><a href="/t/{{ v }}">{{ v }}</a></li>{% endfor %}</ul>
+      {% endif %}
+    </aside>
+    <main>{% block contenido %}{% endblock %}</main>
+  </div>
+</body>
+</html>

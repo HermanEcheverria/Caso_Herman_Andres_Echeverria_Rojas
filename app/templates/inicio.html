@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Panel</h1>
+<div class="tarjetas">
+  {% for t, n in conteos %}
+  <a class="tarjeta" href="/t/{{ t }}"><span class="num">{{ n }}</span><span>{{ t }}</span></a>
+  {% endfor %}
+</div>
+{% endblock %}

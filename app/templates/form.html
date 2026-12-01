@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block contenido %}
+<h1>Nuevo registro — {{ nombre }}</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form method="post" class="formulario">
+  {% for c in campos %}
+  <label>{{ c.nombre }}{% if not c.nulo and not c.defecto %} *{% endif %}
+    {% if c.input == 'bool' %}
+      <select name="{{ c.nombre }}"><option value=""></option><option value="true">Sí</option><option value="false">No</option></select>
+    {% else %}
+      <input name="{{ c.nombre }}" type="{{ c.input }}" {% if c.input == 'number' %}step="any"{% endif %}
+             {% if not c.nulo and not c.defecto %}required{% endif %}
+             placeholder="{{ c.tipo }}{% if c.defecto %} (defecto: {{ c.defecto }}){% endif %}">
+    {% endif %}
+  </label>
+  {% endfor %}
+  <div><button class="boton" type="submit">Guardar</button> <a href="/t/{{ nombre }}">Cancelar</a></div>
+</form>
+{% endblock %}

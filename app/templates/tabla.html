@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="titulo">
+  <h1>{{ nombre }}</h1>
+  <div>
+    <a class="boton sec" href="/api/{{ nombre }}">JSON</a>
+    {% if es_tabla %}<a class="boton" href="/t/{{ nombre }}/nuevo">+ Nuevo</a>{% endif %}
+  </div>
+</div>
+{% if msg %}<p class="aviso">{{ msg }}</p>{% endif %}
+<p class="nota">{{ filas|length }} registro(s){% if filas|length >= limite %} (máx. {{ limite }}){% endif %}</p>
+<div class="scroll">
+<table>
+  <thead><tr>{% for c in cols %}<th>{{ c }}</th>{% endfor %}{% if pk %}<th></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for f in filas %}
+    <tr>
+      {% for c in cols %}<td>{{ f[c] if f[c] is not none else '' }}</td>{% endfor %}
+      {% if pk %}
+      <td><form method="post" action="/t/{{ nombre }}/{{ f[pk] }}/eliminar"
+                onsubmit="return confirm('¿Eliminar registro {{ f[pk] }}?')">
+            <button class="borrar" title="Eliminar">✕</button></form></td>
+      {% endif %}
+    </tr>
+  {% else %}
+    <tr><td colspan="{{ cols|length + 1 }}">Sin registros</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

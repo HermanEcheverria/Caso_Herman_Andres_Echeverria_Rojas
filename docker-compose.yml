@@ -1,0 +1,62 @@
+# Levanta todo con:  docker compose up -d --build
+# Portal:   http://localhost:8000      API docs: http://localhost:8000/docs
+# Adminer:  http://localhost:8081      (servidor: db)
+# Scripts:  docker compose run --rm scripts scripts/cargar_datos.py data/ejemplo_clientes.csv
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-caso}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-caso}
+      POSTGRES_DB: ${POSTGRES_DB:-caso}
+      TZ: America/Guatemala
+    ports:
+      - "${DB_PORT:-5440}:5432"   # 5440 en el host para no chocar con un Postgres instalado localmente
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro   # solo corre la PRIMERA vez (ver README)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-caso} -d ${POSTGRES_DB:-caso}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-caso}:${POSTGRES_PASSWORD:-caso}@db:5432/${POSTGRES_DB:-caso}
+      APP_TITULO: ${APP_TITULO:-Portal del caso}
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  scripts:
+    build: .
+    profiles: ["herramientas"]       # no arranca con "up"; se usa con "docker compose run --rm scripts ..."
+    entrypoint: ["python"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-caso}:${POSTGRES_PASSWORD:-caso}@db:5432/${POSTGRES_DB:-caso}
+    volumes:
+      - ./data:/code/data
+      - ./docs:/code/docs
+      - ./db:/code/db
+      - ./salidas:/code/salidas
+    depends_on:
+      db:
+        condition: service_healthy
+
+  adminer:
+    image: adminer:latest
+    restart: unless-stopped
+    ports:
+      - "${ADMINER_PORT:-8081}:8080"
+    depends_on:
+      - db
+
+volumes:
+  pgdata:
