@@ -116,7 +116,7 @@ docker compose up -d --build
 
 **Inicialización de PostgreSQL.** Al crear el volumen por primera vez, el contenedor `db` ejecuta en
 orden `db/init/01_esquema.sql` (tablas, claves, índices), `02_datos.sql` (los 8 recolectores) y
-`03_vistas.sql` (vistas de comparación). Para reiniciar la base desde cero:
+`03_vistas.sql` (vistas de comparación) y `04_escaneos_evidencia.sql.gz` (**datos reales de los escaneos de los 8 enlaces**, para que el portal muestre comparativos y evidencia desde el primer arranque; los escaneos nuevos se agregan encima). Para reiniciar la base desde cero:
 
 ```bash
 docker compose down -v && docker compose up -d --build
