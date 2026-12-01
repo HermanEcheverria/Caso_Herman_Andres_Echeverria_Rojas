@@ -45,6 +45,14 @@ rechaza (HTTP 403) y su control anti-robots muestra «tráfico inusual». Para q
 la tienda mientras se capturan las respuestas, existe la captura asistida `PYA_CAPTURA_OPERADOR_S`.
 En restaurantes (sin catálogo de supermercado) se leen las tarjetas de producto del menú.
 
+**Cobertura de PedidosYa.** La tienda web muestra una portada con sus secciones (hasta 20 productos
+cada una); el recolector captura todo lo que esa portada carga. La lista de categorías del sitio
+informa más subcategorías de las que la web presenta (p. ej. Mi Super Fresh: 17 de 138), y el
+catálogo restante solo es accesible por el buscador (`/groceries/web/v1/catalogues/{id}/search`) o la
+app; esas consultas fueron rechazadas por el control anti-robots (HTTP 403), incluso al hacerlas de
+forma manual tras varias ejecuciones. Por eso cada escaneo registra en la bitácora la cobertura real
+de cada tienda (secciones respondidas y productos únicos frente a los listados).
+
 ## 2. Arquitectura
 
 ```mermaid
