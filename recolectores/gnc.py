@@ -41,7 +41,7 @@ class Gnc(Recolector):
                                 marca=p.get("vendor"), variante=v.get("title")))
                     if len(res.ofertas) >= MAX_PRODUCTOS:
                         break
-                    time.sleep(1)
+                    pag.page.wait_for_timeout(1000)
             finally:
                 pag.page.close()
         return [res]

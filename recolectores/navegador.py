@@ -89,7 +89,11 @@ def navegador():
 
 
 class Pagina:
-    """Pestaña nueva que guarda las respuestas JSON que el propio sitio descarga."""
+    """Pestaña nueva que guarda las respuestas JSON que el propio sitio descarga.
+
+    Importante: con la API síncrona de Playwright los eventos de red solo se procesan
+    durante llamadas a Playwright; por eso las esperas usan page.wait_for_timeout()
+    y no time.sleep()."""
 
     def __init__(self, ctx):
         self.page = ctx.new_page()
@@ -117,7 +121,7 @@ class Pagina:
 
     def abrir(self, url: str, espera: float = 5):
         self.page.goto(url, wait_until="domcontentloaded", timeout=60000)
-        time.sleep(espera)
+        self.page.wait_for_timeout(int(espera * 1000))
         limite = time.time() + ESPERA_VERIFICACION
         avisado = False
         while self.en_reto():
@@ -127,14 +131,14 @@ class Pagina:
             if not avisado:
                 print(">>> Verificación del sitio: complétela en la ventana de Chrome", flush=True)
                 avisado = True
-            time.sleep(2)
+            self.page.wait_for_timeout(2000)
         if avisado:
-            time.sleep(4)
+            self.page.wait_for_timeout(4000)
 
     def desplazar(self, veces=8, pausa=1.2):
         for _ in range(veces):
             self.page.mouse.wheel(0, 2500)
-            time.sleep(pausa)
+            self.page.wait_for_timeout(int(pausa * 1000))
 
 
 def buscar_objetos(dato, pred, encontrados=None):

@@ -151,7 +151,7 @@ class _PedidosYa(Recolector):
             if antes >= len(subcats):
                 break
             pag.page.mouse.wheel(0, 1800)
-            time.sleep(1.3)
+            pag.page.wait_for_timeout(1300)
             quietos = quietos + 1 if len(cargadas()) == antes else 0
             if quietos >= 6:  # llegó al final y no cargó más
                 break
@@ -165,7 +165,7 @@ class _PedidosYa(Recolector):
             pag.page.bring_to_front()
             fin = time.time() + CAPTURA_OPERADOR_S
             while time.time() < fin:
-                time.sleep(10)
+                pag.page.wait_for_timeout(10000)
                 ids_vistos = {it.get("id") for u, c in pag.json if patron.search(u) and isinstance(c, dict)
                               for it in c.get("items", [])}
                 print(f"    {len(cargadas())}/{len(subcats)} subcategorías · {len(ids_vistos)} productos "
