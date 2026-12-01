@@ -29,7 +29,17 @@ LIMITE = 500
 
 app = FastAPI(title=TITULO, description="API y portal del caso (FastAPI + PostgreSQL)")
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
-templates = Jinja2Templates(directory=BASE / "templates")
+def _contexto_global(request):
+    """Disponible en todas las plantillas: próxima ejecución general programada."""
+    from recolectores.programacion import proxima
+    try:
+        sig = proxima(db.consultar("SELECT * FROM configuracion WHERE id = 1")[0])
+    except Exception:
+        sig = None
+    return {"proximo_escaneo": sig.strftime("%Y-%m-%d %H:%M") if sig else None}
+
+
+templates = Jinja2Templates(directory=BASE / "templates", context_processors=[_contexto_global])
 templates.env.globals["titulo"] = TITULO
 app.include_router(router_precios(templates))
 

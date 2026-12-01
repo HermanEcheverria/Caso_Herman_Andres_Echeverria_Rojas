@@ -3,30 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ titulo }}</title>
+  <title>{% block titulo_pagina %}{{ titulo }}{% endblock %} · Comparador GT</title>
   <link rel="stylesheet" href="/static/estilo.css">
   {% block head %}{% endblock %}
 </head>
 <body>
-  <header>
-    <a class="marca" href="/">{{ titulo }}</a>
-    <nav>
-      <a href="/comparativos">Comparativos</a>
-      <a href="/escaneos">Escaneo</a>
-      <a href="/configuracion">Configuración</a>
-      <a href="/datos">Datos</a>
+  {% set ruta = request.url.path %}
+  <header class="barra">
+    <a class="marca" href="/"><span class="logo">Q</span>Comparador GT</a>
+    <nav class="menu">
+      <a href="/" class="{{ 'activo' if ruta == '/' }}">Resumen</a>
+      <a href="/comparativos" class="{{ 'activo' if ruta.startswith('/comparativos') }}">Comparativos</a>
+      <a href="/escaneos" class="{{ 'activo' if ruta.startswith('/escaneos') }}">Escaneo</a>
+      <a href="/configuracion" class="{{ 'activo' if ruta.startswith('/configuracion') }}">Configuración</a>
+      <a href="/datos" class="{{ 'activo' if ruta.startswith('/datos') or ruta.startswith('/t/') }}">Datos</a>
       <a href="/docs">API</a>
     </nav>
+    <span class="derecha">{% if proximo_escaneo %}Próximo escaneo general: {{ proximo_escaneo }}{% else %}Escaneo programado inactivo{% endif %}</span>
   </header>
   <div class="contenedor">
     {% if tablas is defined %}
-    <aside>
-      <h3>Tablas</h3>
-      <ul>{% for t in tablas %}<li><a href="/t/{{ t }}">{{ t }}</a></li>{% endfor %}</ul>
-      {% if vistas %}
-      <h3>Vistas</h3>
-      <ul>{% for v in vistas %}<li><a href="/t/{{ v }}">{{ v }}</a></li>{% endfor %}</ul>
-      {% endif %}
+    <aside class="panel" style="margin:28px 0 0 28px; min-width:200px; align-self:flex-start">
+      <div class="etiqueta">Tablas</div>
+      {% for t in tablas %}<div><a href="/t/{{ t }}">{{ t }}</a></div>{% endfor %}
+      {% if vistas %}<div class="etiqueta" style="margin-top:12px">Vistas</div>
+      {% for v in vistas %}<div><a href="/t/{{ v }}">{{ v }}</a></div>{% endfor %}{% endif %}
     </aside>
     {% endif %}
     <main>{% block contenido %}{% endblock %}</main>
