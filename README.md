@@ -193,18 +193,31 @@ python -m uvicorn app.main:app --port 8000           # portal
 python -m recolectores.worker --tipo todos --programador   # recolectores
 ```
 
-## 10. Estructura
+## 10. Pruebas de extremo a extremo
+
+`tests/e2e_portal.py` recorre el portal como un usuario y verifica cada resultado en PostgreSQL:
+pantallas, consistencia de cifras, campos obligatorios de cada oferta, cobertura de los 8 enlaces,
+tiendas de las categorías, habilitar/deshabilitar, exclusión de la ejecución general, «Escanear ahora»
+sin duplicados, aislamiento de un recolector que falla, programación y un escaneo real completo.
+
+```bash
+python tests/e2e_portal.py                      # contra el portal en :8000 y la BD en :5440
+python tests/e2e_portal.py --sin-escaneo-real   # sin esperar el escaneo real
+```
+
+## 11. Estructura
 
 ```
 ├── app/                 Portal (FastAPI): precios.py (pantallas), main.py, templates/, static/
 ├── recolectores/        Un módulo por fuente + motor, worker, programación, normalización y navegador
-├── scripts/             init_db.py, reemparejar.py, generar_er.py, reporte.py
+├── scripts/             init_db.py, reemparejar.py, generar_er.py, evidencia.py, reporte.py
+├── tests/               e2e_portal.py (prueba de extremo a extremo)
 ├── db/init/             01_esquema.sql · 02_datos.sql · 03_vistas.sql
 ├── docs/                arquitectura.md · esquema_bd.md
 ├── Dockerfile · docker-compose.yml · requirements*.txt · .env.example
 ```
 
-## 11. Entrega
+## 12. Entrega
 
 - Repositorio: https://github.com/HermanEcheverria/Caso_Herman_Andres_Echeverria_Rojas (privado, colaborador `tono88`)
 - Evidencia de ejecución por enlace y por tienda: [docs/evidencia_escaneos.md](docs/evidencia_escaneos.md)
