@@ -32,6 +32,12 @@ def _producto_id(cur, o):
     return cur.fetchone()["id"]
 
 
+def evento(conn, escaneo_id, mensaje, nivel="INFO"):
+    """Registra una línea en la bitácora del escaneo."""
+    conn.execute("INSERT INTO escaneo_evento (escaneo_id, nivel, mensaje) VALUES (%s, %s, %s)",
+                 (escaneo_id, nivel, mensaje[:2000]))
+
+
 def ejecutar(dsn: str, escaneo_id: int) -> str:
     with psycopg.connect(dsn, row_factory=dict_row, autocommit=True) as conn:
         esc = conn.execute(
@@ -39,12 +45,14 @@ def ejecutar(dsn: str, escaneo_id: int) -> str:
                RETURNING recolector_id""", (escaneo_id,)).fetchone()
         rec = conn.execute("SELECT * FROM recolector WHERE id = %s", (esc["recolector_id"],)).fetchone()
         print(f"[escaneo {escaneo_id}] {rec['nombre']} ...", flush=True)
+        evento(conn, escaneo_id, f"Inicio: recolectar {rec['nombre']} ({rec['tipo']})")
         try:
             resultados = cargar(rec["clave"])(rec["url"]).recolectar()
         except Exception as e:  # error de todo el recolector
             detalle = f"{type(e).__name__}: {e}\n{traceback.format_exc(limit=3)}"
             conn.execute("UPDATE escaneo SET estado='ERROR', fin=now(), error=%s WHERE id=%s",
                          (detalle[:4000], escaneo_id))
+            evento(conn, escaneo_id, f"Error del recolector: {type(e).__name__}: {e}", "ERROR")
             print(f"[escaneo {escaneo_id}] ERROR {e}", flush=True)
             return "ERROR"
 
@@ -73,6 +81,8 @@ def ejecutar(dsn: str, escaneo_id: int) -> str:
                     (escaneo_id, tid, estado, n, r.error),
                 )
             total += n
+            evento(conn, escaneo_id, f"{r.tienda}: {n} productos" + (f" · {r.error}" if r.error else ""),
+                   "ERROR" if r.error and not n else "OK")
             if r.error:
                 errores.append(f"{r.tienda}: {r.error}")
 
@@ -86,5 +96,7 @@ def ejecutar(dsn: str, escaneo_id: int) -> str:
             "UPDATE escaneo SET estado=%s, fin=now(), productos=%s, error=%s WHERE id=%s",
             (estado, total, ("\n".join(errores) or ("Sin productos" if not total else None)), escaneo_id),
         )
+        evento(conn, escaneo_id, f"Fin: {estado} · {total} productos en {len(resultados)} tienda(s)",
+               "ERROR" if estado == "ERROR" else "OK")
         print(f"[escaneo {escaneo_id}] {estado}: {total} productos, {len(resultados)} tienda(s)", flush=True)
         return estado
