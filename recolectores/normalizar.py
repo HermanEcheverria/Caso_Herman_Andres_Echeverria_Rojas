@@ -50,7 +50,10 @@ def tamano_unidad(nombre: str):
 def clave_comparacion(nombre: str, marca: str | None = None) -> str:
     t = texto(nombre)
     tam, uni = tamano_unidad(t)
-    sin_tam = RE_TAMANO.sub(" ", t)
+    ultimos = list(RE_TAMANO.finditer(t))
+    # quita solo la presentación (último tamaño); la concentración (500 mg) sigue en la clave
+    sin_tam = t[:ultimos[-1].start()] + " " + t[ultimos[-1].end():] if ultimos else t
+    sin_tam = re.sub(r"(\d+(?:[.,]\d+)?)\s+([a-z]+)", r"", sin_tam)
     palabras = sorted({w for w in re.findall(r"[a-z0-9]+", sin_tam) if w not in RUIDO and len(w) > 1})
     m = texto(marca)
     if m:
