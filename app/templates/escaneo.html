@@ -1,38 +1,49 @@
 {% extends "base.html" %}
+{% block titulo_pagina %}Escaneo #{{ e.id }}{% endblock %}
 {% block contenido %}
 <p><a href="/escaneos">← Escaneo</a></p>
-<h1>Escaneo #{{ e.id }} — {{ e.recolector }}</h1>
-<table class="ficha">
-  <tr><th>Estado</th><td><span class="estado {{ e.estado }}">{{ e.estado }}</span></td></tr>
-  <tr><th>Origen</th><td>{{ e.origen }}</td></tr>
-  <tr><th>Enlace</th><td><a href="{{ e.fuente_url }}" target="_blank" rel="noopener">{{ e.fuente_url[:90] }}</a></td></tr>
-  <tr><th>Solicitado</th><td>{{ e.solicitado_en.strftime('%d/%m/%Y %H:%M:%S') }}</td></tr>
-  <tr><th>Inicio / fin</th><td>{{ e.inicio.strftime('%H:%M:%S') if e.inicio else '—' }} / {{ e.fin.strftime('%H:%M:%S') if e.fin else '—' }}</td></tr>
-  <tr><th>Productos</th><td>{{ e.productos }}</td></tr>
-  {% if e.error %}<tr><th>Error</th><td><pre class="error">{{ e.error }}</pre></td></tr>{% endif %}
-</table>
+<div class="titulo"><h1>Escaneo #{{ e.id }} · {{ e.recolector }}</h1><span class="estado {{ e.estado }}">{{ e.estado }}</span></div>
+<p class="sub"><a href="{{ e.fuente_url }}" target="_blank" rel="noopener">{{ e.fuente_url[:100] }} ↗</a></p>
 
-<h2>{% if e.es_categoria %}Tiendas cubiertas en la categoría{% else %}Tienda{% endif %} ({{ tiendas|length }})</h2>
-<table>
-  <thead><tr><th>Tienda</th><th>Estado</th><th>Productos</th><th>Error</th></tr></thead>
-  <tbody>
-  {% for t in tiendas %}
-    <tr><td>{% if t.url %}<a href="{{ t.url }}" target="_blank" rel="noopener">{{ t.tienda }}</a>{% else %}{{ t.tienda }}{% endif %}</td>
-        <td><span class="estado {{ t.estado }}">{{ t.estado }}</span></td><td>{{ t.productos }}</td>
-        <td class="error-celda">{{ t.error or '' }}</td></tr>
-  {% endfor %}
-  </tbody>
-</table>
+<div class="tarjetas">
+  <div class="tarjeta"><span class="etiqueta">Origen</span><span class="num" style="font-size:1.3rem">{{ e.origen }}</span></div>
+  <div class="tarjeta"><span class="etiqueta">Inicio</span><span class="num" style="font-size:1.3rem">{{ e.inicio.strftime('%H:%M:%S') if e.inicio else '—' }}</span><span class="nota">{{ e.solicitado_en.strftime('%Y-%m-%d') }}</span></div>
+  <div class="tarjeta"><span class="etiqueta">Fin</span><span class="num" style="font-size:1.3rem">{{ e.fin.strftime('%H:%M:%S') if e.fin else '—' }}</span></div>
+  <div class="tarjeta"><span class="etiqueta">Productos</span><span class="num">{{ e.productos }}</span></div>
+  <div class="tarjeta"><span class="etiqueta">Tiendas</span><span class="num">{{ tiendas|length }}</span></div>
+</div>
 
-<h2>Productos capturados (muestra de {{ muestra|length }})</h2>
-<table>
-  <thead><tr><th>Tienda</th><th>Producto</th><th>Precio</th><th>Moneda</th><th>Capturado</th><th>URL</th></tr></thead>
-  <tbody>
-  {% for o in muestra %}
-    <tr><td>{{ o.tienda }}</td><td>{{ o.nombre_original }}</td><td>{{ '%.2f' % o.precio }}</td><td>{{ o.moneda }}</td>
-        <td class="nota">{{ o.capturado_en.strftime('%d/%m/%Y %H:%M:%S') }}</td>
-        <td><a href="{{ o.url_origen }}" target="_blank" rel="noopener">ver</a></td></tr>
-  {% endfor %}
-  </tbody>
-</table>
+{% if e.error %}<div class="panel"><h2>Detalle del error</h2><pre class="error">{{ e.error }}</pre></div>{% endif %}
+
+<div class="rejilla-2">
+<section class="panel">
+  <h2>{% if e.es_categoria %}Tiendas cubiertas en la categoría{% else %}Tienda{% endif %}</h2>
+  <table>
+    <thead><tr><th>Tienda</th><th>Estado</th><th class="num-col">Productos</th><th>Error</th></tr></thead>
+    <tbody>{% for t in tiendas %}
+      <tr><td>{% if t.url %}<a href="{{ t.url }}" target="_blank" rel="noopener">{{ t.tienda }}</a>{% else %}{{ t.tienda }}{% endif %}</td>
+          <td><span class="estado {{ t.estado }}">{{ t.estado }}</span></td><td class="num-col">{{ t.productos }}</td>
+          <td class="error-celda">{{ t.error or '' }}</td></tr>
+    {% else %}<tr><td colspan="4" class="nota">Sin tiendas registradas.</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+<section class="panel">
+  <h2>Bitácora</h2>
+  <div class="bitacora">{% for ev in eventos %}
+    <div class="{{ ev.nivel }}">[{{ ev.momento.strftime('%H:%M:%S') }}] {{ ev.mensaje }}</div>
+  {% else %}<div class="nota">Sin eventos.</div>{% endfor %}</div>
+</section>
+</div>
+
+<section class="panel">
+  <h2>Productos capturados <span class="nota">(muestra de {{ muestra|length }})</span></h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Tienda</th><th>Producto</th><th class="num-col">Precio</th><th>Moneda</th><th>Capturado</th><th>URL de origen</th></tr></thead>
+    <tbody>{% for o in muestra %}
+      <tr><td>{{ o.tienda }}</td><td>{{ o.nombre_original }}</td><td class="num-col">{{ '%.2f' % o.precio }}</td><td>{{ o.moneda }}</td>
+          <td class="nota">{{ o.capturado_en.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+          <td><a href="{{ o.url_origen }}" target="_blank" rel="noopener">ver ↗</a></td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+</section>
 {% endblock %}

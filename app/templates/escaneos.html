@@ -1,51 +1,66 @@
 {% extends "base.html" %}
-{% block head %}<meta http-equiv="refresh" content="10">{% endblock %}
+{% block titulo_pagina %}Escaneo{% endblock %}
+{% block head %}{% if en_marcha %}<meta http-equiv="refresh" content="8">{% endif %}{% endblock %}
 {% block contenido %}
-<div class="titulo">
-  <h1>Escaneo</h1>
-  <form method="post" action="/escaneos/general"><button class="boton">Ejecución general (habilitados)</button></form>
+<h1>Escaneo</h1>
+<p class="sub">Lance un escaneo ahora o siga el que está en marcha. Los recolectores deshabilitados no entran en la ejecución general.</p>
+
+<form class="panel campos" method="post" action="/escaneos/lanzar">
+  <label style="min-width:280px"><span class="etiqueta">Qué escanear</span>
+    <select name="que">
+      <option value="todo">Todo lo habilitado (ejecución general)</option>
+      {% for s in sectores %}<option value="sector:{{ s }}">Sector: {{ s }}</option>{% endfor %}
+      {% for p in progreso %}<option value="rec:{{ p.id }}">Recolector: {{ p.nombre }}{{ '' if p.habilitado else ' (deshabilitado)' }}</option>{% endfor %}
+    </select></label>
+  <button class="boton">Escanear ahora</button>
+  {% if en_marcha %}<span class="estado EN_CURSO">Escaneo en marcha · se actualiza cada 8 s</span>{% endif %}
+</form>
+
+<section class="panel">
+  <h2>Progreso por enlace</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Paso</th><th>Alcance</th><th>Estado</th><th class="num-col">Productos</th><th class="num-col">Tiendas</th><th>Fin</th><th>Detalle</th></tr></thead>
+    <tbody>
+    {% for p in progreso %}
+      <tr class="{{ '' if p.habilitado else 'apagado' }}">
+        <td>Recolectar: <a href="/escaneos?recolector={{ p.id }}"><b>{{ p.nombre }}</b></a></td>
+        <td class="nota">{{ p.alcance }}</td>
+        <td>{% if p.estado %}<a href="/escaneos/{{ p.ultimo_escaneo }}"><span class="estado {{ p.estado }}">{{ {'OK':'✅ listo','PARCIAL':'⚠️ parcial','ERROR':'❌ error','EN_CURSO':'⏳ en curso','PENDIENTE':'🕓 en cola'}.get(p.estado, p.estado) }}</span></a>{% else %}<span class="nota">sin ejecutar</span>{% endif %}</td>
+        <td class="num-col">{{ p.productos if p.productos is not none else '' }}</td>
+        <td class="num-col">{{ p.tiendas }}</td>
+        <td class="nota">{{ p.fin.strftime('%Y-%m-%d %H:%M') if p.fin else '' }}</td>
+        <td class="error-celda">{{ (p.error or '')[:100] }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+
+<div class="rejilla-2">
+<section class="panel">
+  <div class="titulo"><h2>Registro de ejecuciones</h2>{% if filtro %}<a class="nota" href="/escaneos">ver todas</a>{% endif %}</div>
+  <div class="scroll"><table>
+    <thead><tr><th>#</th><th>Recolector</th><th>Estado</th><th>Inicio</th><th class="num-col">Prod.</th><th class="num-col">Tiendas</th></tr></thead>
+    <tbody>
+    {% for e in filas %}
+      <tr><td><a href="/escaneos/{{ e.id }}">{{ e.id }}</a></td>
+          <td>{{ e.recolector }} <span class="chip">{{ e.origen }}</span></td>
+          <td><span class="estado {{ e.estado }}">{{ e.estado }}</span></td>
+          <td class="nota">{{ (e.inicio or e.solicitado_en).strftime('%d/%m %H:%M:%S') }}</td>
+          <td class="num-col">{{ e.productos }}</td><td class="num-col">{{ e.tiendas }}</td></tr>
+      {% if e.error %}<tr><td></td><td colspan="5" class="error-celda">{{ e.error[:200] }}</td></tr>{% endif %}
+    {% else %}<tr><td colspan="6" class="nota">Sin escaneos todavía.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+
+<section class="panel">
+  <h2>Bitácora</h2>
+  <div class="bitacora">
+  {% for ev in bitacora %}
+    <div class="{{ ev.nivel }}">[{{ ev.momento.strftime('%Y-%m-%d %H:%M:%S') }}] {{ '✓' if ev.nivel == 'OK' else ('✗' if ev.nivel == 'ERROR' else '▶') }} {{ ev.recolector }}: {{ ev.mensaje }}</div>
+  {% else %}<div class="nota">Sin eventos.</div>{% endfor %}
+  </div>
+</section>
 </div>
-
-<h2>Evidencia por enlace</h2>
-<table>
-  <thead><tr><th>#</th><th>Recolector</th><th>Alcance</th><th>Habilitado</th><th>Último estado</th><th>Fecha y hora</th><th>Productos</th><th>Tiendas</th></tr></thead>
-  <tbody>
-  {% for r in recolectores %}
-    <tr>
-      <td>{{ r.id }}</td>
-      <td><a href="/escaneos?recolector={{ r.id }}">{{ r.nombre }}</a></td>
-      <td>{{ r.alcance }}</td>
-      <td>{{ 'Sí' if r.habilitado else 'No' }}</td>
-      <td>{% if r.estado %}<span class="estado {{ r.estado }}">{{ r.estado }}</span>{% else %}—{% endif %}</td>
-      <td class="nota">{{ r.fin.strftime('%d/%m/%Y %H:%M') if r.fin else '' }}</td>
-      <td>{{ r.productos if r.productos is not none else '' }}</td>
-      <td>{{ r.tiendas }}</td>
-    </tr>
-  {% endfor %}
-  </tbody>
-</table>
-
-<h2>Registro de ejecuciones {% if filtro %}<a class="nota" href="/escaneos">(ver todas)</a>{% endif %}</h2>
-<p class="nota">La página se actualiza cada 10 s.</p>
-<table>
-  <thead><tr><th>ID</th><th>Recolector</th><th>Origen</th><th>Estado</th><th>Solicitado</th><th>Inicio</th><th>Fin</th><th>Productos</th><th>Tiendas</th><th>Error</th></tr></thead>
-  <tbody>
-  {% for e in filas %}
-    <tr>
-      <td><a href="/escaneos/{{ e.id }}">{{ e.id }}</a></td>
-      <td>{{ e.recolector }}</td>
-      <td>{{ e.origen }}</td>
-      <td><span class="estado {{ e.estado }}">{{ e.estado }}</span></td>
-      <td class="nota">{{ e.solicitado_en.strftime('%d/%m %H:%M:%S') }}</td>
-      <td class="nota">{{ e.inicio.strftime('%H:%M:%S') if e.inicio else '' }}</td>
-      <td class="nota">{{ e.fin.strftime('%H:%M:%S') if e.fin else '' }}</td>
-      <td>{{ e.productos }}</td>
-      <td>{{ e.tiendas }}</td>
-      <td class="error-celda">{{ (e.error or '')[:160] }}</td>
-    </tr>
-  {% else %}
-    <tr><td colspan="10">Sin escaneos todavía.</td></tr>
-  {% endfor %}
-  </tbody>
-</table>
 {% endblock %}
