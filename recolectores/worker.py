@@ -11,6 +11,7 @@ general) y los ejecuta. Los recolectores deshabilitados no entran a la general.
 import argparse
 import os
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import psycopg
 from dotenv import load_dotenv
@@ -58,6 +59,7 @@ def main():
     ap.add_argument("--ahora", metavar="CLAVE", help="escanea ese recolector y sale")
     ap.add_argument("--intervalo-general", type=int, default=int(os.getenv("INTERVALO_GENERAL_MIN", "0")),
                     help="minutos entre ejecuciones generales automáticas (0 = desactivado)")
+    ap.add_argument("--paralelos", type=int, default=0, help="escaneos simultáneos")
     args = ap.parse_args()
 
     with psycopg.connect(DSN, row_factory=dict_row, autocommit=True) as conn:
@@ -68,22 +70,32 @@ def main():
             ejecutar(DSN, encolar(conn, args.ahora))
             return
 
-        print(f"Worker '{args.tipo}' atendiendo la cola de escaneos...", flush=True)
+        # http: varios recolectores en paralelo; navegador: uno a la vez (una sola ventana de Chrome)
+        paralelos = args.paralelos or (1 if args.tipo == "navegador" else 4)
+        print(f"Worker '{args.tipo}' atendiendo la cola ({paralelos} en paralelo)...", flush=True)
+
+        def correr(eid):
+            try:
+                ejecutar(DSN, eid)
+            except Exception as e:  # nunca tumbar el worker
+                with psycopg.connect(DSN, autocommit=True) as c2:
+                    c2.execute("UPDATE escaneo SET estado='ERROR', fin=now(), error=%s WHERE id=%s",
+                               (f"Fallo del worker: {e}", eid))
+
         proxima_general = time.time() + args.intervalo_general * 60
-        while True:
-            if args.intervalo_general and time.time() >= proxima_general:
-                n = encolar_general(conn, None if args.tipo == "todos" else args.tipo)
-                print(f"Ejecución general automática: {n} encolados", flush=True)
-                proxima_general = time.time() + args.intervalo_general * 60
-            eid = tomar(conn, args.tipo)
-            if eid:
-                try:
-                    ejecutar(DSN, eid)
-                except Exception as e:  # nunca tumbar el worker
-                    conn.execute("UPDATE escaneo SET estado='ERROR', fin=now(), error=%s WHERE id=%s",
-                                  (f"Fallo del worker: {e}", eid))
-            else:
-                time.sleep(3)
+        en_curso = set()
+        with ThreadPoolExecutor(max_workers=paralelos) as pool:
+            while True:
+                if args.intervalo_general and time.time() >= proxima_general:
+                    n = encolar_general(conn, None if args.tipo == "todos" else args.tipo)
+                    print(f"Ejecución general automática: {n} encolados", flush=True)
+                    proxima_general = time.time() + args.intervalo_general * 60
+                en_curso = {f for f in en_curso if not f.done()}
+                eid = tomar(conn, args.tipo) if len(en_curso) < paralelos else None
+                if eid:
+                    en_curso.add(pool.submit(correr, eid))
+                else:
+                    time.sleep(2)
 
 
 if __name__ == "__main__":
