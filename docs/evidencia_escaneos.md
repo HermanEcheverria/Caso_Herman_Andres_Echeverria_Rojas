@@ -1,8 +1,8 @@
 # Evidencia de ejecución por enlace y por tienda
 
-> Generado con `python scripts/evidencia.py` el 2026-12-01 10:21 desde PostgreSQL.
+> Generado con `python scripts/evidencia.py` el 2026-12-01 10:24 desde PostgreSQL.
 
-**Totales:** 8246 precios capturados · 34 tiendas · 4982 productos normalizados · 758 productos comparables en 2+ tiendas.
+**Totales:** 8646 precios capturados · 32 tiendas · 4986 productos normalizados · 446 productos comparables en 2+ tiendas.
 
 | # | Enlace | Alcance | Escaneo | Estado | Inicio | Fin | Productos | Tiendas |
 |---|---|---|---|---|---|---|---|---|
@@ -11,7 +11,7 @@
 | 3 | [PedidosYa Mi Super Fresh Naranjo](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/mi-super-fresh-naranjo-eb9c30ad-0255-436e-9a87-bef0f0f8c33f-menu) | Tienda específica | #21 | OK | 2026-12-01 10:04:42 | 2026-12-01 10:05:01 | 262 | 1 |
 | 4 | [PedidosYa Super 24 Plaza Flamingo](https://www.pedidosya.com.gt/restaurantes/ciudad-de-guatemala/super-24-plaza-flamingo-menu) | Tienda específica | #20 | OK | 2026-12-01 09:59:48 | 2026-12-01 10:04:06 | 166 | 1 |
 | 5 | [PedidosYa Farmacias](https://www.pedidosya.com.gt/restaurantes?bt=PHARMACY&origin=home&lat=14.64072&lng=-90.51327&areaId=40581&areaName=Zona%25201) | Categoría con varias tiendas | #22 | OK | 2026-12-01 10:05:01 | 2026-12-01 10:07:32 | 1276 | 9 |
-| 6 | [Farmacias Batres](https://farmaciasbatres.com/) | Catálogo de farmacia | #15 | OK | 2026-12-01 09:36:08 | 2026-12-01 09:36:43 | 400 | 1 |
+| 6 | [Farmacias Batres](https://farmaciasbatres.com/) | Catálogo de farmacia | #24 | OK | 2026-12-01 10:23:01 | 2026-12-01 10:23:36 | 400 | 1 |
 | 7 | [Farmacosto](https://farmacosto.com/grupos/descdeportivo) | Grupo de descuentos deportivos | #19 | OK | 2026-12-01 09:42:12 | 2026-12-01 09:42:46 | 44 | 1 |
 | 8 | [GNC Guatemala](https://gnc.com.gt/) | Catálogo de suplementos | #14 | OK | 2026-12-01 09:42:48 | 2026-12-01 09:43:02 | 573 | 1 |
 
@@ -131,11 +131,11 @@ Muestra de precios guardados:
 
 | Tienda | Producto | Precio | Moneda | Capturado | URL de origen |
 |---|---|---|---|---|---|
-| Farmacias Batres | POP SOCKET RANITA | 20.00 | GTQ | 2026-12-01 09:36:42 | [ver](https://farmaciasbatres.com/detalle_producto/33572/pop-socket-ranita) |
-| Farmacias Batres | ALCANCIA PROMOCIONAL | 20.00 | GTQ | 2026-12-01 09:36:42 | [ver](https://farmaciasbatres.com/detalle_producto/35841/alcancia-promocional) |
-| Farmacias Batres | LLAVERO PROMOCIONAL | 20.00 | GTQ | 2026-12-01 09:36:42 | [ver](https://farmaciasbatres.com/detalle_producto/35842/llavero-promocional) |
-| Farmacias Batres | BICLAVUXIL 400-57 MG / 5 ML X 70 ML. | 114.95 | GTQ | 2026-12-01 09:36:42 | [ver](https://farmaciasbatres.com/detalle_producto/10063/biclavuxil-400-57-mg-5-ml-x-70-ml) |
-| Farmacias Batres | TRINOMOX COMPUESTO 250MGX90 ML | 74.50 | GTQ | 2026-12-01 09:36:42 | [ver](https://farmaciasbatres.com/detalle_producto/10039/trinomox-compuesto-250mgx90-ml) |
+| Farmacias Batres | POP SOCKET RANITA | 20.00 | GTQ | 2026-12-01 10:23:36 | [ver](https://farmaciasbatres.com/detalle_producto/33572/pop-socket-ranita) |
+| Farmacias Batres | ALCANCIA PROMOCIONAL | 20.00 | GTQ | 2026-12-01 10:23:36 | [ver](https://farmaciasbatres.com/detalle_producto/35841/alcancia-promocional) |
+| Farmacias Batres | LLAVERO PROMOCIONAL | 20.00 | GTQ | 2026-12-01 10:23:36 | [ver](https://farmaciasbatres.com/detalle_producto/35842/llavero-promocional) |
+| Farmacias Batres | BICLAVUXIL 400-57 MG / 5 ML X 70 ML. | 114.95 | GTQ | 2026-12-01 10:23:36 | [ver](https://farmaciasbatres.com/detalle_producto/10063/biclavuxil-400-57-mg-5-ml-x-70-ml) |
+| Farmacias Batres | TRINOMOX COMPUESTO 250MGX90 ML | 74.50 | GTQ | 2026-12-01 10:23:36 | [ver](https://farmaciasbatres.com/detalle_producto/10039/trinomox-compuesto-250mgx90-ml) |
 
 ## 7. Farmacosto
 
